@@ -74,6 +74,8 @@ jobs:
 
       - name: Build Next.js (static export)
         working-directory: apps/web
+        env:
+          NEXT_PUBLIC_BASE_PATH: /hardware-price-hub
         run: |
           npm ci
           npm run build

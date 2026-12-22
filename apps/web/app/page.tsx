@@ -17,7 +17,7 @@ export default function Home() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetch("/data/products.json")
+    fetch("data/products.json")
       .then((r) => r.json())
       .then((d) => { setProducts(d); setLoading(false); })
       .catch(() => setLoading(false));
@@ -54,7 +54,7 @@ export default function Home() {
               <th style={{ padding: 8 }}>產品</th>
               <th style={{ padding: 8, width: 100 }}>通路</th>
               <th style={{ padding: 8, width: 120, textAlign: "right" }}>最低價</th>
-              <th style={{ padding: 8, width: 80 }}>库存</th>
+              <th style={{ padding: 8, width: 80 }}>庫存</th>
               <th style={{ padding: 8, width: 100 }}>更新</th>
             </tr>
           </thead>
