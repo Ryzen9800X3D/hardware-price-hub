@@ -4,7 +4,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from sqlalchemy import text
 from db import engine
 
-OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "apps", "web", "public", "data", "products.json")
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "apps", "web", "public", "data", "products.json")
 
 def export():
     with engine.connect() as conn:
