@@ -1,13 +1,34 @@
-"""原價屋 CoolPC 估價單爬蟲"""
+"""原價屋 CoolPC 估價單爬蟲 — 解析 evaluate.php 的 OPTION 結構"""
+import sys, os
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import httpx
 import re
-from bs4 import BeautifulSoup
-from config import REQUEST_DELAY_MIN, REQUEST_DELAY_MAX, USER_AGENT, RETRY_TIMES, RETRY_BACKOFF
-from db import upsert_listing, insert_price_snapshot
-import random
 import time
+import chardet
+from config import USER_AGENT, RETRY_TIMES, RETRY_BACKOFF
+from db import upsert_listing, insert_price_snapshot
 
 BASE = "https://www.coolpc.com.tw"
+
+# 品類關鍵字分類（用于 MVP 快速分類）
+CATEGORY_PATTERNS = {
+    "gpu": [r"RTX\s*\d{4}", r"GTX\s*\d{4}", r"RX\s*\d{3,4}", r"Arc\s*A\d", r"顯示卡", r"顯卡"],
+    "cpu": [r"Ryzen\s*\d", r"Core\s*i[3579]", r"CPU", r"處理器"],
+    "mb": [r"主機板", r"B650", r"X670", r"Z790", r"B760", r"H610", r"X870", r"B850"],
+    "ram": [r"DDR[45]", r"記憶體"],
+    "ssd": [r"SSD", r"NVMe", r"M\.2", r"固態"],
+    "psu": [r"電源", r"PSU", r"\d{3,4}W", r"80\s*PLUS"],
+    "case": [r"機殼", r"CH\d+", r"CASE"],
+    "cooler": [r"散熱", r"水冷", r"空冷", r"COOLER"],
+}
+
+def classify(title):
+    """依品名關鍵字分類"""
+    for cat, patterns in CATEGORY_PATTERNS.items():
+        for pat in patterns:
+            if re.search(pat, title, re.IGNORECASE):
+                return cat
+    return None
 
 def fetch_page(client, url):
     for attempt in range(RETRY_TIMES):
@@ -15,68 +36,73 @@ def fetch_page(client, url):
             r = client.get(url, timeout=30)
             r.raise_for_status()
             return r.text
-        except Exception as e:
+        except Exception:
             if attempt == RETRY_TIMES - 1:
                 raise
             time.sleep(RETRY_BACKOFF * (2 ** attempt))
 
-def parse_coolpc_html(html):
-    """解析原價屋估價單 HTML（Big5 編碼）"""
-    soup = BeautifulSoup(html, "lxml")
+def parse_options(html):
+    """解析所有 OPTION 元素，回傳 [{title, price, markers}]"""
     products = []
-    # 原價屋估價單表格結構：每列一個產品
-    for tr in soup.select("table tr"):
-        tds = tr.select("td")
-        if len(tds) < 4:
+    # OPTION value=N ...>text</OPTION>（跳過 disabled 與 class=bf 的提示項）
+    for m in re.finditer(r'<OPTION([^>]*)>([^<]+)</OPTION>', html):
+        attrs, text = m.group(1), m.group(2)
+        if 'disabled' in attrs or 'class=bf' in attrs:
             continue
-        # 尝试提取品名、价格
-        title_el = tds[0].find("a") or tds[0]
-        title = title_el.get_text(strip=True)
+        # 提取價格：$1190 或 $1,190
+        price_m = re.search(r'\$\s*([\d,]+)', text)
+        if not price_m:
+            continue
+        price = int(price_m.group(1).replace(',', ''))
+        if price < 300:
+            continue
+        # 品名：去掉 $price 與標記後的文字
+        title = re.sub(r',\s*\$[\d,]+.*$', '', text).strip()
         if not title or len(title) < 5:
             continue
-        # 价格通常在后续 td
-        prices = []
-        for td in tds[1:]:
-            nums = re.findall(r"[\d,]+", td.get_text())
-            for n in nums:
-                val = int(n.replace(",", ""))
-                if 500 < val < 500000:
-                    prices.append(val)
-        if prices:
-            products.append({
-                "title": title,
-                "sku": re.sub(r"[^A-Za-z0-9-]", "", title.split("(")[0])[:50],
-                "url": BASE + (title_el.get("href", "") or ""),
-                "price": min(prices),
-            })
+        # 提取標記
+        markers = []
+        if '◆' in text: markers.append('hot')
+        if '★' in text: markers.append('star')
+        if '↓酷幣' in text: markers.append('coolcoin')
+        if '限時' in text or '下殺' in text: markers.append('flash')
+        # 提取 value 作為 SKU
+        val_m = re.search(r'value=(\d+)', attrs)
+        sku = f"coolpc-{val_m.group(1)}" if val_m else re.sub(r'[^A-Za-z0-9-]', '', title)[:40]
+        products.append({"title": title, "sku": sku, "price": price, "markers": markers})
     return products
 
-def collect(category="gpu"):
-    """抓取原價屋指定品類"""
-    products = []
-    with httpx.Client(headers={"User-Agent": USER_AGENT}, verify=False) as client:
-        url = f"{BASE}/evaluate.php"
-        html = fetch_page(client, url)
+def collect(category=None):
+    """抓取原價屋估價單，可選只存特定品類"""
+    count = 0
+    with httpx.Client(headers={"User-Agent": USER_AGENT}, verify=False, timeout=30) as client:
+        html = fetch_page(client, f"{BASE}/evaluate.php")
         # Big5 解碼
-        import chardet
-        detected = chardet.detect(html.encode("latin-1", errors="replace"))
-        if detected and detected.get("encoding"):
+        raw = html.encode('latin-1', errors='replace')
+        detected = chardet.detect(raw)
+        if detected and detected.get('encoding'):
             try:
-                html = html.encode("latin-1", errors="replace").decode(detected["encoding"], errors="replace")
-            except:
+                html = raw.decode(detected['encoding'], errors='replace')
+            except Exception:
                 pass
-        products = parse_coolpc_html(html)
 
-    # 寫入 DB
+    products = parse_options(html)
+    print(f"[coolpc] parsed {len(products)} options")
+
     for p in products:
-        lid = upsert_listing("coolpc", p["title"], p["sku"], p["url"])
+        cat = classify(p["title"])
+        if category and cat != category:
+            continue
+        promo = ','.join(p["markers"]) if p["markers"] else None
+        lid = upsert_listing("coolpc", p["title"], p["sku"], "", canonical_id=None, confidence=0.0, status="pending")
         if lid:
-            insert_price_snapshot(lid, p["price"], "single", True)
+            insert_price_snapshot(lid, p["price"], "single", True, promo)
+            count += 1
 
-    return len(products)
+    print(f"[coolpc] {category or 'all'}: {count} listings saved")
+    return count
 
 if __name__ == "__main__":
     import sys
-    cat = sys.argv[1] if len(sys.argv) > 1 else "gpu"
-    n = collect(cat)
-    print(f"[coolpc] {cat}: {n} products collected")
+    cat = sys.argv[1] if len(sys.argv) > 1 else None
+    collect(cat)
