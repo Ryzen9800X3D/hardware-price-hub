@@ -17,21 +17,22 @@ interface Grouped {
   sinya?: Product;
 }
 
-// 品類關鍵字（與爬蟲 classify 一致）
-const CATEGORIES: { key: string; label: string; patterns: RegExp[] }[] = [
+// 品類關鍵字（與爬蟲 classify 一致）＋ 排除規則（筆電/整機/線材不混入零件類）
+const CATEGORIES: { key: string; label: string; patterns: RegExp[]; exclude?: RegExp }[] = [
   { key: "all", label: "全部", patterns: [] },
-  { key: "gpu", label: "顯示卡", patterns: [/RTX\s*\d{4}/i, /GTX\s*\d{4}/i, /RX\s*\d{3,4}/i, /顯示卡/, /顯卡/] },
-  { key: "cpu", label: "處理器", patterns: [/Ryzen\s*\d/i, /Core\s*i[3579]/i, /CPU/i, /處理器/] },
-  { key: "mb", label: "主機板", patterns: [/主機板/, /B650/, /X670/, /Z790/, /B760/, /H610/, /X870/, /B850/] },
-  { key: "ram", label: "記憶體", patterns: [/DDR[45]/i, /記憶體/] },
-  { key: "ssd", label: "固態硬碟", patterns: [/SSD/i, /NVMe/i, /M\.2/i, /固態/] },
-  { key: "psu", label: "電源", patterns: [/電源/, /PSU/i, /\d{3,4}W/, /80\s*PLUS/i] },
-  { key: "case", label: "機殼", patterns: [/機殼/, /CH\d+/i] },
-  { key: "cooler", label: "散熱", patterns: [/散熱/, /水冷/, /空冷/, /COOLER/i] },
+  { key: "gpu", label: "顯示卡", patterns: [/RTX\s*\d{4}/i, /GTX\s*\d{4}/i, /RX\s*\d{3,4}/i, /顯示卡/, /顯卡/], exclude: /筆電|筆記型|電競筆電|遊戲主機|桌上型|整機|套裝|DIY機|電腦主機/ },
+  { key: "cpu", label: "處理器", patterns: [/Ryzen\s*\d/i, /Core\s*i[3579]/i, /CPU/i, /處理器/], exclude: /筆電|筆記型|電競筆電|遊戲主機|桌上型|整機|套裝|DIY機|電腦主機/ },
+  { key: "mb", label: "主機板", patterns: [/主機板/, /B650/, /X670/, /Z790/, /B760/, /H610/, /X870/, /B850/], exclude: /筆電|筆記型|電競筆電/ },
+  { key: "ram", label: "記憶體", patterns: [/DDR[45]/i, /記憶體/], exclude: /筆電|筆記型|電競筆電/ },
+  { key: "ssd", label: "固態硬碟", patterns: [/SSD/i, /NVMe/i, /M\.2/i, /固態/], exclude: /筆電|筆記型|電競筆電/ },
+  { key: "psu", label: "電源", patterns: [/電源/, /PSU/i, /\d{3,4}W/, /80\s*PLUS/i], exclude: /電源線|電源轉接|延長線|線材|筆電|筆記型|電競筆電|遊戲主機|桌上型/ },
+  { key: "case", label: "機殼", patterns: [/機殼/, /CH\d+/i], exclude: /筆電|筆記型/ },
+  { key: "cooler", label: "散熱", patterns: [/散熱/, /水冷/, /空冷/, /COOLER/i], exclude: /筆電|筆記型/ },
 ];
 
-function matchCategory(title: string, patterns: RegExp[]): boolean {
+function matchCategory(title: string, patterns: RegExp[], exclude?: RegExp): boolean {
   if (patterns.length === 0) return true;
+  if (exclude && exclude.test(title)) return false;
   return patterns.some((p) => p.test(title));
 }
 
@@ -63,8 +64,10 @@ export default function Home() {
   }, [products]);
 
   const filtered = useMemo(() => {
-    const patterns = CATEGORIES.find((c) => c.key === cat)?.patterns ?? [];
-    let list = grouped.filter((g) => matchCategory(g.title, patterns));
+    const c = CATEGORIES.find((x) => x.key === cat);
+    const patterns = c?.patterns ?? [];
+    const exclude = c?.exclude;
+    let list = grouped.filter((g) => matchCategory(g.title, patterns, exclude));
     if (q.trim()) {
       const kw = q.trim().toLowerCase();
       list = list.filter((g) => g.title.toLowerCase().includes(kw));
