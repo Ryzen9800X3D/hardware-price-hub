@@ -66,9 +66,10 @@ def parse_options(html):
         if '★' in text: markers.append('star')
         if '↓酷幣' in text: markers.append('coolcoin')
         if '限時' in text or '下殺' in text: markers.append('flash')
-        # 提取 value 作為 SKU
+        # SKU：value + 品名前 30 字（避免跨分類 value 碰撞）
         val_m = re.search(r'value=(\d+)', attrs)
-        sku = f"coolpc-{val_m.group(1)}" if val_m else re.sub(r'[^A-Za-z0-9-]', '', title)[:40]
+        title_key = title[:30].replace(' ', '').replace(',', '_')
+        sku = f"coolpc-{val_m.group(1)}-{title_key}" if val_m else f"coolpc-t{hash(title) % 99999}"
         products.append({"title": title, "sku": sku, "price": price, "markers": markers})
     return products
 

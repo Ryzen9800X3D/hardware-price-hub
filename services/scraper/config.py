@@ -1,6 +1,6 @@
 import os
 
-DATABASE_URL = os.environ.get("DATABASE_URL", "postgresql://hwprice:hwprice2027@localhost:5432/hardware_price_hub")
+DATABASE_URL = os.environ.get("DATABASE_URL", "postgresql://hwprice:hwprice2027@localhost:5433/hardware_price_hub")
 
 # 採集間隔（秒）
 REQUEST_DELAY_MIN = 1.0
