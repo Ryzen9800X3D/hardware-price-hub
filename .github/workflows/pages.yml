@@ -50,11 +50,11 @@ jobs:
         run: pip install httpx chardet "sqlalchemy>=2.0" "psycopg[binary]" beautifulsoup4 lxml
 
       - name: Init DB schema
-        run: PGPASSWORD=*** psql -h localhost -U hwprice -d hardware_price_hub -f db/init.sql
+        run: PGPASSWORD=hwprice2027 psql -h localhost -U hwprice -d hardware_price_hub -f db/init.sql
 
       - name: Run scrapers (coolpc + sinya)
         env:
-          DATABASE_URL: postgresql://hwprice:***@localhost:5432/hardware_price_hub
+          DATABASE_URL: postgresql://hwprice:hwprice2027@localhost:5432/hardware_price_hub
           PYTHONPATH: services/scraper
         run: |
           python services/scraper/collectors/coolpc.py
@@ -62,7 +62,7 @@ jobs:
 
       - name: Export static JSON
         env:
-          DATABASE_URL: postgresql://hwprice:***@localhost:5432/hardware_price_hub
+          DATABASE_URL: postgresql://hwprice:hwprice2027@localhost:5432/hardware_price_hub
         run: python services/scraper/export_json.py
 
       - name: Setup Node
