@@ -28,9 +28,10 @@ services:
         condition: service_healthy
     volumes:
       - ./services/scraper:/app
+      - ./apps/web/public:/web_public
     working_dir: /app
     environment:
-      DATABASE_URL: postgresql://hwprice:***@db:5432/hardware_price_hub
+      DATABASE_URL: postgresql://hwprice:hwprice2027@db:5432/hardware_price_hub
       PYTHONPATH: /app
     command: >
       bash -c "pip install -r requirements.txt &&

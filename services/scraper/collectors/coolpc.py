@@ -35,7 +35,8 @@ def fetch_page(client, url):
         try:
             r = client.get(url, timeout=30)
             r.raise_for_status()
-            return r.text
+            # 取原始 bytes（httpx 的 r.text 會猜錯編碼導致中文變 ?）
+            return r.content
         except Exception:
             if attempt == RETRY_TIMES - 1:
                 raise
@@ -77,15 +78,12 @@ def collect(category=None):
     """抓取原價屋估價單，可選只存特定品類"""
     count = 0
     with httpx.Client(headers={"User-Agent": USER_AGENT}, verify=False, timeout=30) as client:
-        html = fetch_page(client, f"{BASE}/evaluate.php")
-        # Big5 解碼
-        raw = html.encode('latin-1', errors='replace')
-        detected = chardet.detect(raw)
-        if detected and detected.get('encoding'):
-            try:
-                html = raw.decode(detected['encoding'], errors='replace')
-            except Exception:
-                pass
+        raw = fetch_page(client, f"{BASE}/evaluate.php")
+        # Big5 解碼（errors=replace 防个别字元失败）
+        try:
+            html = raw.decode('big5')
+        except UnicodeDecodeError:
+            html = raw.decode('big5', errors='replace')
 
     products = parse_options(html)
     print(f"[coolpc] parsed {len(products)} options")

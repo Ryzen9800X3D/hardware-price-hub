@@ -4,7 +4,14 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from sqlalchemy import text
 from db import engine
 
-OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "apps", "web", "public", "data", "products.json")
+# 容器內 /app = services/scraper，需掛載對應；主機用相對路徑
+_here = os.path.dirname(os.path.abspath(__file__))
+if os.environ.get("EXPORT_OUT"):
+    OUT = os.environ["EXPORT_OUT"]
+elif _here == "/app":
+    OUT = "/web_public/data/products.json"
+else:
+    OUT = os.path.join(_here, "..", "..", "apps", "web", "public", "data", "products.json")
 
 def export():
     with engine.connect() as conn:
