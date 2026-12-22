@@ -35,9 +35,8 @@ services:
     command: >
       bash -c "pip install -r requirements.txt &&
                python -c 'import time; time.sleep(10)' &&
-               python collectors/coolpc.py gpu &&
-               python collectors/sinya.py gpu &&
-               python collectors/isunfar.py gpu"
+               python collectors/coolpc.py &&
+               python collectors/sinya.py"
     restart: "no"
 
   web:

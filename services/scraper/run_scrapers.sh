@@ -14,11 +14,9 @@ echo "=== $(date '+%Y-%m-%d %H:%M:%S') 開始採集 ==="
 if [ "$CAT" = "all" ]; then
     python3 collectors/coolpc.py 2>&1 | tail -2
     python3 collectors/sinya.py 2>&1 | tail -2
-    python3 collectors/isunfar.py "$CAT" 2>&1 | tail -2
 else
     python3 collectors/coolpc.py "$CAT" 2>&1 | tail -2
     python3 collectors/sinya.py "$CAT" 2>&1 | tail -2
-    python3 collectors/isunfar.py "$CAT" 2>&1 | tail -2
 fi
 
 echo "=== 採集完成 ==="

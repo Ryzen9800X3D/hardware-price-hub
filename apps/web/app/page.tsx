@@ -40,7 +40,7 @@ export default async function Home({
   return (
     <main style={{ maxWidth: 960, margin: "0 auto", padding: 24, fontFamily: "system-ui" }}>
       <h1 style={{ marginBottom: 4 }}>電腦硬體比價平台</h1>
-      <p style={{ color: "#666" }}>跨通路比價（原價屋／欣亞／順發3C）＋ 國外評測 CP 值推薦</p>
+      <p style={{ color: "#666" }}>跨通路比價（原價屋／欣亞）＋ 國外評測 CP 值推薦</p>
 
       <form method="GET" style={{ margin: "16px 0" }}>
         <input
@@ -80,7 +80,7 @@ export default async function Home({
       )}
 
       <p style={{ marginTop: 24, fontSize: 12, color: "#999" }}>
-        價格以各通路實際結帳為準 ｜ 資料來源：原價屋估價單、欣亞 gateway API、順發3C
+        價格以各通路實際結帳為準 ｜ 資料來源：原價屋估價單、欣亞 gateway API
       </p>
     </main>
   );
