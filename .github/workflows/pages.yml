@@ -63,6 +63,11 @@ jobs:
       - name: Classify products (SQL)
         run: PGPASSWORD=hwprice2027 psql -h localhost -U hwprice -d hardware_price_hub -f db/classify.sql
 
+      - name: Sync to rigscope schema
+        env:
+          DATABASE_URL: postgresql://hwprice:hwprice2027@localhost:5432/hardware_price_hub
+        run: python services/scraper/sync_rigscope.py
+
       - name: Export static JSON
         env:
           DATABASE_URL: postgresql://hwprice:hwprice2027@localhost:5432/hardware_price_hub
