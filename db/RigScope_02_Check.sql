@@ -1,0 +1,396 @@
+-- RigScope | 02 使用 HTML 的 19 筆虛構商品做整合測試 | PostgreSQL 15+
+-- 僅在剛執行 01 的空白開發資料庫執行。資料、網址、時間與料號均為測試用途。
+-- psql -X -v ON_ERROR_STOP=1 -d rigscope_dev -f RigScope_02_Check.sql
+-- 任一斷言不成立即觸發約束錯誤。結尾 ROLLBACK，不會把示例商品留在正式資料表。
+BEGIN;
+SET LOCAL search_path = rigscope, pg_catalog;
+CREATE TEMP TABLE qa_results (case_name text PRIMARY KEY, passed boolean NOT NULL CHECK(passed));
+INSERT INTO brands VALUES
+  ('ADATA', 'ADATA'),
+  ('AMD', 'AMD'),
+  ('ASRock', 'ASRock'),
+  ('ASUS', 'ASUS'),
+  ('Crucial', 'Crucial'),
+  ('G.SKILL', 'G.SKILL'),
+  ('Gigabyte', 'Gigabyte'),
+  ('Intel', 'Intel'),
+  ('Kingston', 'Kingston'),
+  ('MSI', 'MSI'),
+  ('Samsung', 'Samsung'),
+  ('Sapphire', 'Sapphire'),
+  ('WD', 'WD');
+
+INSERT INTO products VALUES
+  ('demo_01', 'gpu', 'desktop', 'ASUS', 'Dual RTX 5060 Ti', NULL, '', '16GB · GDDR7 · 雙風扇', 'active'),
+  ('demo_02', 'gpu', 'desktop', 'Sapphire', 'PULSE RX 9060 XT', NULL, '', '16GB · GDDR6 · 雙風扇', 'active'),
+  ('demo_03', 'gpu', 'desktop', 'MSI', 'Ventus 2X RTX 5070', NULL, '', '12GB · GDDR7 · 雙風扇', 'active'),
+  ('demo_04', 'gpu', 'desktop', 'Gigabyte', 'Gaming OC RX 9070 XT', NULL, '', '16GB · GDDR6 · 三風扇', 'active'),
+  ('demo_05', 'gpu', 'desktop', 'ASUS', 'TUF RTX 5070 Ti', NULL, '', '16GB · GDDR7 · 三風扇', 'active'),
+  ('demo_06', 'gpu', 'desktop', 'ASRock', 'Challenger RX 9070', NULL, '', '16GB · GDDR6 · 雙風扇', 'active'),
+  ('demo_07', 'gpu', 'desktop', 'Gigabyte', 'Windforce RTX 5060', NULL, '', '8GB · GDDR7 · 雙風扇', 'active'),
+  ('demo_08', 'gpu', 'desktop', 'MSI', 'Gaming Trio RTX 5080', NULL, '', '16GB · GDDR7 · 三風扇', 'active'),
+  ('demo_09', 'gpu', 'desktop', 'ASUS', 'Dual RTX 5060 Ti', NULL, '', '8GB · GDDR7 · 雙風扇', 'active'),
+  ('demo_10', 'cpu', 'desktop', 'AMD', 'Ryzen 7 9800X3D', NULL, '', '8 核 16 緒 · AM5', 'active'),
+  ('demo_11', 'cpu', 'desktop', 'AMD', 'Ryzen 5 9600X', NULL, '', '6 核 12 緒 · AM5', 'active'),
+  ('demo_12', 'cpu', 'desktop', 'Intel', 'Core Ultra 7 265K', NULL, '', '20 核 · LGA 1851', 'active'),
+  ('demo_13', 'cpu', 'desktop', 'AMD', 'Ryzen 9 9950X', NULL, '', '16 核 32 緒 · AM5', 'active'),
+  ('demo_14', 'ram', 'dimm', 'Kingston', 'FURY Beast DDR5', NULL, '', '32GB (16×2) · 6000 CL30', 'active'),
+  ('demo_15', 'ram', 'dimm', 'G.SKILL', 'Trident Z5 Neo DDR5', NULL, '', '64GB (32×2) · 6000 CL30', 'active'),
+  ('demo_16', 'ram', 'dimm', 'ADATA', 'XPG Lancer DDR5', NULL, '', '32GB (16×2) · 6400 CL32', 'active'),
+  ('demo_17', 'ssd', 'm2', 'Samsung', '990 PRO', NULL, '', '2TB · PCIe 4.0 · M.2', 'active'),
+  ('demo_18', 'ssd', 'm2', 'WD', 'Black SN850X', NULL, '', '2TB · PCIe 4.0 · M.2', 'active'),
+  ('demo_19', 'ssd', 'm2', 'Crucial', 'T500', NULL, '', '1TB · PCIe 4.0 · M.2', 'active');
+
+INSERT INTO product_aliases VALUES
+  ('demo_01', '華碩 nvidia geforce dual-rtx5060ti-o16g'),
+  ('demo_02', '藍寶石 amd radeon'),
+  ('demo_03', '微星 nvidia geforce'),
+  ('demo_04', '技嘉 amd radeon'),
+  ('demo_05', '華碩 nvidia geforce'),
+  ('demo_06', '華擎 amd radeon'),
+  ('demo_07', '技嘉 nvidia geforce'),
+  ('demo_08', '微星 nvidia geforce'),
+  ('demo_09', '華碩 nvidia geforce'),
+  ('demo_10', '超微'),
+  ('demo_11', '超微'),
+  ('demo_12', '英特爾'),
+  ('demo_13', '超微'),
+  ('demo_14', '金士頓'),
+  ('demo_15', '芝奇'),
+  ('demo_16', '威剛'),
+  ('demo_17', '三星 nvme'),
+  ('demo_18', '威騰 nvme'),
+  ('demo_19', '美光 nvme');
+
+INSERT INTO product_specs VALUES
+  ('demo_01', 'gpu', 'chip', 'text', 'RTX 5060 Ti', NULL),
+  ('demo_01', 'gpu', 'vram_gb', 'int', NULL, 16),
+  ('demo_01', 'gpu', 'vram_type', 'text', 'GDDR7', NULL),
+  ('demo_01', 'gpu', 'fans', 'int', NULL, 2),
+  ('demo_02', 'gpu', 'chip', 'text', 'RX 9060 XT', NULL),
+  ('demo_02', 'gpu', 'vram_gb', 'int', NULL, 16),
+  ('demo_02', 'gpu', 'vram_type', 'text', 'GDDR6', NULL),
+  ('demo_02', 'gpu', 'fans', 'int', NULL, 2),
+  ('demo_03', 'gpu', 'chip', 'text', 'RTX 5070', NULL),
+  ('demo_03', 'gpu', 'vram_gb', 'int', NULL, 12),
+  ('demo_03', 'gpu', 'vram_type', 'text', 'GDDR7', NULL),
+  ('demo_03', 'gpu', 'fans', 'int', NULL, 2),
+  ('demo_04', 'gpu', 'chip', 'text', 'RX 9070 XT', NULL),
+  ('demo_04', 'gpu', 'vram_gb', 'int', NULL, 16),
+  ('demo_04', 'gpu', 'vram_type', 'text', 'GDDR6', NULL),
+  ('demo_04', 'gpu', 'fans', 'int', NULL, 3),
+  ('demo_05', 'gpu', 'chip', 'text', 'RTX 5070 Ti', NULL),
+  ('demo_05', 'gpu', 'vram_gb', 'int', NULL, 16),
+  ('demo_05', 'gpu', 'vram_type', 'text', 'GDDR7', NULL),
+  ('demo_05', 'gpu', 'fans', 'int', NULL, 3),
+  ('demo_06', 'gpu', 'chip', 'text', 'RX 9070', NULL),
+  ('demo_06', 'gpu', 'vram_gb', 'int', NULL, 16),
+  ('demo_06', 'gpu', 'vram_type', 'text', 'GDDR6', NULL),
+  ('demo_06', 'gpu', 'fans', 'int', NULL, 2),
+  ('demo_07', 'gpu', 'chip', 'text', 'RTX 5060', NULL),
+  ('demo_07', 'gpu', 'vram_gb', 'int', NULL, 8),
+  ('demo_07', 'gpu', 'vram_type', 'text', 'GDDR7', NULL),
+  ('demo_07', 'gpu', 'fans', 'int', NULL, 2),
+  ('demo_08', 'gpu', 'chip', 'text', 'RTX 5080', NULL),
+  ('demo_08', 'gpu', 'vram_gb', 'int', NULL, 16),
+  ('demo_08', 'gpu', 'vram_type', 'text', 'GDDR7', NULL),
+  ('demo_08', 'gpu', 'fans', 'int', NULL, 3),
+  ('demo_09', 'gpu', 'chip', 'text', 'RTX 5060 Ti', NULL),
+  ('demo_09', 'gpu', 'vram_gb', 'int', NULL, 8),
+  ('demo_09', 'gpu', 'vram_type', 'text', 'GDDR7', NULL),
+  ('demo_09', 'gpu', 'fans', 'int', NULL, 2),
+  ('demo_10', 'cpu', 'processor', 'text', 'Ryzen 7 9800X3D', NULL),
+  ('demo_10', 'cpu', 'socket', 'text', 'AM5', NULL),
+  ('demo_10', 'cpu', 'cores', 'int', NULL, 8),
+  ('demo_10', 'cpu', 'threads', 'int', NULL, 16),
+  ('demo_11', 'cpu', 'processor', 'text', 'Ryzen 5 9600X', NULL),
+  ('demo_11', 'cpu', 'socket', 'text', 'AM5', NULL),
+  ('demo_11', 'cpu', 'cores', 'int', NULL, 6),
+  ('demo_11', 'cpu', 'threads', 'int', NULL, 12),
+  ('demo_12', 'cpu', 'processor', 'text', 'Core Ultra 7 265K', NULL),
+  ('demo_12', 'cpu', 'socket', 'text', 'LGA 1851', NULL),
+  ('demo_12', 'cpu', 'cores', 'int', NULL, 20),
+  ('demo_13', 'cpu', 'processor', 'text', 'Ryzen 9 9950X', NULL),
+  ('demo_13', 'cpu', 'socket', 'text', 'AM5', NULL),
+  ('demo_13', 'cpu', 'cores', 'int', NULL, 16),
+  ('demo_13', 'cpu', 'threads', 'int', NULL, 32),
+  ('demo_14', 'ram', 'memory_type', 'text', 'DDR5', NULL),
+  ('demo_14', 'ram', 'total_gb', 'int', NULL, 32),
+  ('demo_14', 'ram', 'sticks', 'int', NULL, 2),
+  ('demo_14', 'ram', 'speed_mts', 'int', NULL, 6000),
+  ('demo_14', 'ram', 'cl', 'int', NULL, 30),
+  ('demo_15', 'ram', 'memory_type', 'text', 'DDR5', NULL),
+  ('demo_15', 'ram', 'total_gb', 'int', NULL, 64),
+  ('demo_15', 'ram', 'sticks', 'int', NULL, 2),
+  ('demo_15', 'ram', 'speed_mts', 'int', NULL, 6000),
+  ('demo_15', 'ram', 'cl', 'int', NULL, 30),
+  ('demo_16', 'ram', 'memory_type', 'text', 'DDR5', NULL),
+  ('demo_16', 'ram', 'total_gb', 'int', NULL, 32),
+  ('demo_16', 'ram', 'sticks', 'int', NULL, 2),
+  ('demo_16', 'ram', 'speed_mts', 'int', NULL, 6400),
+  ('demo_16', 'ram', 'cl', 'int', NULL, 32),
+  ('demo_17', 'ssd', 'capacity_gb', 'int', NULL, 2000),
+  ('demo_17', 'ssd', 'bus', 'text', 'PCIe 4.0', NULL),
+  ('demo_17', 'ssd', 'form', 'text', 'M.2', NULL),
+  ('demo_18', 'ssd', 'capacity_gb', 'int', NULL, 2000),
+  ('demo_18', 'ssd', 'bus', 'text', 'PCIe 4.0', NULL),
+  ('demo_18', 'ssd', 'form', 'text', 'M.2', NULL),
+  ('demo_19', 'ssd', 'capacity_gb', 'int', NULL, 1000),
+  ('demo_19', 'ssd', 'bus', 'text', 'PCIe 4.0', NULL),
+  ('demo_19', 'ssd', 'form', 'text', 'M.2', NULL);
+
+INSERT INTO benchmark_suites VALUES
+  ('demo_gpu_game_1080', 'gpu', 'game_1080', 'demo-v1', 'RigScope 示意值', 'urn:rigscope:example', 'HTML 內建分數，非實測', 'index', TRUE, '示例基準', 100),
+  ('demo_gpu_game_1440', 'gpu', 'game_1440', 'demo-v1', 'RigScope 示意值', 'urn:rigscope:example', 'HTML 內建分數，非實測', 'index', TRUE, '示例基準', 100),
+  ('demo_gpu_game_4k', 'gpu', 'game_4k', 'demo-v1', 'RigScope 示意值', 'urn:rigscope:example', 'HTML 內建分數，非實測', 'index', TRUE, '示例基準', 100),
+  ('demo_cpu_single', 'cpu', 'single', 'demo-v1', 'RigScope 示意值', 'urn:rigscope:example', 'HTML 內建分數，非實測', 'index', TRUE, '示例基準', 100),
+  ('demo_cpu_multi', 'cpu', 'multi', 'demo-v1', 'RigScope 示意值', 'urn:rigscope:example', 'HTML 內建分數，非實測', 'index', TRUE, '示例基準', 100),
+  ('demo_cpu_gaming', 'cpu', 'gaming', 'demo-v1', 'RigScope 示意值', 'urn:rigscope:example', 'HTML 內建分數，非實測', 'index', TRUE, '示例基準', 100),
+  ('demo_ram_bandwidth', 'ram', 'bandwidth', 'demo-v1', 'RigScope 示意值', 'urn:rigscope:example', 'HTML 內建分數，非實測', 'index', TRUE, '示例基準', 100),
+  ('demo_ram_latency', 'ram', 'latency', 'demo-v1', 'RigScope 示意值', 'urn:rigscope:example', 'HTML 內建分數，非實測', 'index', TRUE, '示例基準', 100),
+  ('demo_ssd_sequential', 'ssd', 'sequential', 'demo-v1', 'RigScope 示意值', 'urn:rigscope:example', 'HTML 內建分數，非實測', 'index', TRUE, '示例基準', 100),
+  ('demo_ssd_random', 'ssd', 'random', 'demo-v1', 'RigScope 示意值', 'urn:rigscope:example', 'HTML 內建分數，非實測', 'index', TRUE, '示例基準', 100);
+
+INSERT INTO benchmark_results VALUES
+  ('demo_gpu_game_1080', 'demo_01', 'gpu', 100, '2026-12-22', 'sku'),
+  ('demo_gpu_game_1440', 'demo_01', 'gpu', 100, '2026-12-22', 'sku'),
+  ('demo_gpu_game_4k', 'demo_01', 'gpu', 100, '2026-12-22', 'sku'),
+  ('demo_gpu_game_1080', 'demo_02', 'gpu', 95, '2026-12-22', 'sku'),
+  ('demo_gpu_game_1440', 'demo_02', 'gpu', 92, '2026-12-22', 'sku'),
+  ('demo_gpu_game_4k', 'demo_02', 'gpu', 89, '2026-12-22', 'sku'),
+  ('demo_gpu_game_1080', 'demo_03', 'gpu', 131, '2026-12-22', 'sku'),
+  ('demo_gpu_game_1440', 'demo_03', 'gpu', 145, '2026-12-22', 'sku'),
+  ('demo_gpu_game_4k', 'demo_03', 'gpu', 150, '2026-12-22', 'sku'),
+  ('demo_gpu_game_1080', 'demo_04', 'gpu', 156, '2026-12-22', 'sku'),
+  ('demo_gpu_game_1440', 'demo_04', 'gpu', 176, '2026-12-22', 'sku'),
+  ('demo_gpu_game_4k', 'demo_04', 'gpu', 190, '2026-12-22', 'sku'),
+  ('demo_gpu_game_1080', 'demo_05', 'gpu', 162, '2026-12-22', 'sku'),
+  ('demo_gpu_game_1440', 'demo_05', 'gpu', 179, '2026-12-22', 'sku'),
+  ('demo_gpu_game_4k', 'demo_05', 'gpu', 196, '2026-12-22', 'sku'),
+  ('demo_gpu_game_1080', 'demo_06', 'gpu', 135, '2026-12-22', 'sku'),
+  ('demo_gpu_game_1440', 'demo_06', 'gpu', 154, '2026-12-22', 'sku'),
+  ('demo_gpu_game_4k', 'demo_06', 'gpu', 161, '2026-12-22', 'sku'),
+  ('demo_gpu_game_1080', 'demo_07', 'gpu', 83, '2026-12-22', 'sku'),
+  ('demo_gpu_game_1440', 'demo_07', 'gpu', 76, '2026-12-22', 'sku'),
+  ('demo_gpu_game_4k', 'demo_07', 'gpu', 61, '2026-12-22', 'sku'),
+  ('demo_gpu_game_1080', 'demo_08', 'gpu', 176, '2026-12-22', 'sku'),
+  ('demo_gpu_game_1440', 'demo_08', 'gpu', 207, '2026-12-22', 'sku'),
+  ('demo_gpu_game_4k', 'demo_08', 'gpu', 238, '2026-12-22', 'sku'),
+  ('demo_gpu_game_1080', 'demo_09', 'gpu', 96, '2026-12-22', 'sku'),
+  ('demo_gpu_game_1440', 'demo_09', 'gpu', 86, '2026-12-22', 'sku'),
+  ('demo_gpu_game_4k', 'demo_09', 'gpu', 66, '2026-12-22', 'sku'),
+  ('demo_cpu_single', 'demo_10', 'cpu', 124, '2026-12-22', 'sku'),
+  ('demo_cpu_multi', 'demo_10', 'cpu', 154, '2026-12-22', 'sku'),
+  ('demo_cpu_gaming', 'demo_10', 'cpu', 165, '2026-12-22', 'sku'),
+  ('demo_cpu_single', 'demo_11', 'cpu', 115, '2026-12-22', 'sku'),
+  ('demo_cpu_multi', 'demo_11', 'cpu', 101, '2026-12-22', 'sku'),
+  ('demo_cpu_gaming', 'demo_11', 'cpu', 110, '2026-12-22', 'sku'),
+  ('demo_cpu_single', 'demo_12', 'cpu', 128, '2026-12-22', 'sku'),
+  ('demo_cpu_multi', 'demo_12', 'cpu', 210, '2026-12-22', 'sku'),
+  ('demo_cpu_gaming', 'demo_12', 'cpu', 118, '2026-12-22', 'sku'),
+  ('demo_cpu_single', 'demo_13', 'cpu', 133, '2026-12-22', 'sku'),
+  ('demo_cpu_multi', 'demo_13', 'cpu', 283, '2026-12-22', 'sku'),
+  ('demo_cpu_gaming', 'demo_13', 'cpu', 122, '2026-12-22', 'sku'),
+  ('demo_ram_bandwidth', 'demo_14', 'ram', 100, '2026-12-22', 'sku'),
+  ('demo_ram_latency', 'demo_14', 'ram', 100, '2026-12-22', 'sku'),
+  ('demo_ram_bandwidth', 'demo_15', 'ram', 101, '2026-12-22', 'sku'),
+  ('demo_ram_latency', 'demo_15', 'ram', 98, '2026-12-22', 'sku'),
+  ('demo_ram_bandwidth', 'demo_16', 'ram', 107, '2026-12-22', 'sku'),
+  ('demo_ram_latency', 'demo_16', 'ram', 101, '2026-12-22', 'sku'),
+  ('demo_ssd_sequential', 'demo_17', 'ssd', 118, '2026-12-22', 'sku'),
+  ('demo_ssd_random', 'demo_17', 'ssd', 129, '2026-12-22', 'sku'),
+  ('demo_ssd_sequential', 'demo_18', 'ssd', 115, '2026-12-22', 'sku'),
+  ('demo_ssd_random', 'demo_18', 'ssd', 119, '2026-12-22', 'sku'),
+  ('demo_ssd_sequential', 'demo_19', 'ssd', 109, '2026-12-22', 'sku'),
+  ('demo_ssd_random', 'demo_19', 'ssd', 108, '2026-12-22', 'sku');
+
+INSERT INTO import_runs VALUES
+  ('demo_coolpc_gpu', 'coolpc', 'gpu', CURRENT_TIMESTAMP - INTERVAL '1 hour', 'approved', 9, NULL, TRUE, 'test', 'fixture:RigScope.html', 'qa'),
+  ('demo_coolpc_cpu', 'coolpc', 'cpu', CURRENT_TIMESTAMP - INTERVAL '1 hour', 'approved', 4, NULL, TRUE, 'test', 'fixture:RigScope.html', 'qa'),
+  ('demo_coolpc_ram', 'coolpc', 'ram', CURRENT_TIMESTAMP - INTERVAL '1 hour', 'approved', 3, NULL, TRUE, 'test', 'fixture:RigScope.html', 'qa'),
+  ('demo_coolpc_ssd', 'coolpc', 'ssd', CURRENT_TIMESTAMP - INTERVAL '1 hour', 'approved', 3, NULL, TRUE, 'test', 'fixture:RigScope.html', 'qa'),
+  ('demo_sinya_gpu', 'sinya', 'gpu', CURRENT_TIMESTAMP - INTERVAL '1 hour', 'approved', 9, NULL, TRUE, 'test', 'fixture:RigScope.html', 'qa'),
+  ('demo_sinya_cpu', 'sinya', 'cpu', CURRENT_TIMESTAMP - INTERVAL '1 hour', 'approved', 4, NULL, TRUE, 'test', 'fixture:RigScope.html', 'qa'),
+  ('demo_sinya_ram', 'sinya', 'ram', CURRENT_TIMESTAMP - INTERVAL '1 hour', 'approved', 3, NULL, TRUE, 'test', 'fixture:RigScope.html', 'qa'),
+  ('demo_sinya_ssd', 'sinya', 'ssd', CURRENT_TIMESTAMP - INTERVAL '1 hour', 'approved', 3, NULL, TRUE, 'test', 'fixture:RigScope.html', 'qa');
+
+INSERT INTO listings VALUES
+  ('demo_01_coolpc', 'coolpc', 'gpu', 'demo_01_coolpc', NULL),
+  ('demo_01_sinya', 'sinya', 'gpu', 'demo_01_sinya', NULL),
+  ('demo_02_coolpc', 'coolpc', 'gpu', 'demo_02_coolpc', NULL),
+  ('demo_02_sinya', 'sinya', 'gpu', 'demo_02_sinya', NULL),
+  ('demo_03_coolpc', 'coolpc', 'gpu', 'demo_03_coolpc', NULL),
+  ('demo_03_sinya', 'sinya', 'gpu', 'demo_03_sinya', NULL),
+  ('demo_04_coolpc', 'coolpc', 'gpu', 'demo_04_coolpc', NULL),
+  ('demo_04_sinya', 'sinya', 'gpu', 'demo_04_sinya', NULL),
+  ('demo_05_coolpc', 'coolpc', 'gpu', 'demo_05_coolpc', NULL),
+  ('demo_05_sinya', 'sinya', 'gpu', 'demo_05_sinya', NULL),
+  ('demo_06_coolpc', 'coolpc', 'gpu', 'demo_06_coolpc', NULL),
+  ('demo_06_sinya', 'sinya', 'gpu', 'demo_06_sinya', NULL),
+  ('demo_07_coolpc', 'coolpc', 'gpu', 'demo_07_coolpc', NULL),
+  ('demo_07_sinya', 'sinya', 'gpu', 'demo_07_sinya', NULL),
+  ('demo_08_coolpc', 'coolpc', 'gpu', 'demo_08_coolpc', NULL),
+  ('demo_08_sinya', 'sinya', 'gpu', 'demo_08_sinya', NULL),
+  ('demo_09_coolpc', 'coolpc', 'gpu', 'demo_09_coolpc', NULL),
+  ('demo_09_sinya', 'sinya', 'gpu', 'demo_09_sinya', NULL),
+  ('demo_10_coolpc', 'coolpc', 'cpu', 'demo_10_coolpc', NULL),
+  ('demo_10_sinya', 'sinya', 'cpu', 'demo_10_sinya', NULL),
+  ('demo_11_coolpc', 'coolpc', 'cpu', 'demo_11_coolpc', NULL),
+  ('demo_11_sinya', 'sinya', 'cpu', 'demo_11_sinya', NULL),
+  ('demo_12_coolpc', 'coolpc', 'cpu', 'demo_12_coolpc', NULL),
+  ('demo_12_sinya', 'sinya', 'cpu', 'demo_12_sinya', NULL),
+  ('demo_13_coolpc', 'coolpc', 'cpu', 'demo_13_coolpc', NULL),
+  ('demo_13_sinya', 'sinya', 'cpu', 'demo_13_sinya', NULL),
+  ('demo_14_coolpc', 'coolpc', 'ram', 'demo_14_coolpc', NULL),
+  ('demo_14_sinya', 'sinya', 'ram', 'demo_14_sinya', NULL),
+  ('demo_15_coolpc', 'coolpc', 'ram', 'demo_15_coolpc', NULL),
+  ('demo_15_sinya', 'sinya', 'ram', 'demo_15_sinya', NULL),
+  ('demo_16_coolpc', 'coolpc', 'ram', 'demo_16_coolpc', NULL),
+  ('demo_16_sinya', 'sinya', 'ram', 'demo_16_sinya', NULL),
+  ('demo_17_coolpc', 'coolpc', 'ssd', 'demo_17_coolpc', NULL),
+  ('demo_17_sinya', 'sinya', 'ssd', 'demo_17_sinya', NULL),
+  ('demo_18_coolpc', 'coolpc', 'ssd', 'demo_18_coolpc', NULL),
+  ('demo_18_sinya', 'sinya', 'ssd', 'demo_18_sinya', NULL),
+  ('demo_19_coolpc', 'coolpc', 'ssd', 'demo_19_coolpc', NULL),
+  ('demo_19_sinya', 'sinya', 'ssd', 'demo_19_sinya', NULL);
+
+INSERT INTO observations VALUES
+  ('demo_coolpc_gpu', 'demo_01_coolpc', 'coolpc', 'gpu', 'ASUS Dual RTX 5060 Ti 16GB · GDDR7 · 雙風扇', 'demo_01', 'demo_01', 'manual', 1, FALSE, 'new'),
+  ('demo_sinya_gpu', 'demo_01_sinya', 'sinya', 'gpu', 'ASUS Dual RTX 5060 Ti 16GB · GDDR7 · 雙風扇', 'demo_01', 'demo_01', 'manual', 1, FALSE, 'new'),
+  ('demo_coolpc_gpu', 'demo_02_coolpc', 'coolpc', 'gpu', 'Sapphire PULSE RX 9060 XT 16GB · GDDR6 · 雙風扇', 'demo_02', 'demo_02', 'manual', 1, FALSE, 'new'),
+  ('demo_sinya_gpu', 'demo_02_sinya', 'sinya', 'gpu', 'Sapphire PULSE RX 9060 XT 16GB · GDDR6 · 雙風扇', 'demo_02', 'demo_02', 'manual', 1, FALSE, 'new'),
+  ('demo_coolpc_gpu', 'demo_03_coolpc', 'coolpc', 'gpu', 'MSI Ventus 2X RTX 5070 12GB · GDDR7 · 雙風扇', 'demo_03', 'demo_03', 'manual', 1, FALSE, 'new'),
+  ('demo_sinya_gpu', 'demo_03_sinya', 'sinya', 'gpu', 'MSI Ventus 2X RTX 5070 12GB · GDDR7 · 雙風扇', 'demo_03', 'demo_03', 'manual', 1, FALSE, 'new'),
+  ('demo_coolpc_gpu', 'demo_04_coolpc', 'coolpc', 'gpu', 'Gigabyte Gaming OC RX 9070 XT 16GB · GDDR6 · 三風扇', 'demo_04', 'demo_04', 'manual', 1, FALSE, 'new'),
+  ('demo_sinya_gpu', 'demo_04_sinya', 'sinya', 'gpu', 'Gigabyte Gaming OC RX 9070 XT 16GB · GDDR6 · 三風扇', 'demo_04', 'demo_04', 'manual', 1, FALSE, 'new'),
+  ('demo_coolpc_gpu', 'demo_05_coolpc', 'coolpc', 'gpu', 'ASUS TUF RTX 5070 Ti 16GB · GDDR7 · 三風扇', 'demo_05', 'demo_05', 'manual', 1, FALSE, 'new'),
+  ('demo_sinya_gpu', 'demo_05_sinya', 'sinya', 'gpu', 'ASUS TUF RTX 5070 Ti 16GB · GDDR7 · 三風扇', 'demo_05', 'demo_05', 'manual', 1, FALSE, 'new'),
+  ('demo_coolpc_gpu', 'demo_06_coolpc', 'coolpc', 'gpu', 'ASRock Challenger RX 9070 16GB · GDDR6 · 雙風扇', 'demo_06', 'demo_06', 'manual', 1, FALSE, 'new'),
+  ('demo_sinya_gpu', 'demo_06_sinya', 'sinya', 'gpu', 'ASRock Challenger RX 9070 16GB · GDDR6 · 雙風扇', 'demo_06', 'demo_06', 'manual', 1, FALSE, 'new'),
+  ('demo_coolpc_gpu', 'demo_07_coolpc', 'coolpc', 'gpu', 'Gigabyte Windforce RTX 5060 8GB · GDDR7 · 雙風扇', 'demo_07', 'demo_07', 'manual', 1, FALSE, 'new'),
+  ('demo_sinya_gpu', 'demo_07_sinya', 'sinya', 'gpu', 'Gigabyte Windforce RTX 5060 8GB · GDDR7 · 雙風扇', 'demo_07', 'demo_07', 'manual', 1, FALSE, 'new'),
+  ('demo_coolpc_gpu', 'demo_08_coolpc', 'coolpc', 'gpu', 'MSI Gaming Trio RTX 5080 16GB · GDDR7 · 三風扇', 'demo_08', 'demo_08', 'manual', 1, FALSE, 'new'),
+  ('demo_sinya_gpu', 'demo_08_sinya', 'sinya', 'gpu', 'MSI Gaming Trio RTX 5080 16GB · GDDR7 · 三風扇', 'demo_08', 'demo_08', 'manual', 1, FALSE, 'new'),
+  ('demo_coolpc_gpu', 'demo_09_coolpc', 'coolpc', 'gpu', 'ASUS Dual RTX 5060 Ti 8GB · GDDR7 · 雙風扇', 'demo_09', 'demo_09', 'manual', 1, FALSE, 'new'),
+  ('demo_sinya_gpu', 'demo_09_sinya', 'sinya', 'gpu', 'ASUS Dual RTX 5060 Ti 8GB · GDDR7 · 雙風扇', 'demo_09', 'demo_09', 'manual', 1, FALSE, 'new'),
+  ('demo_coolpc_cpu', 'demo_10_coolpc', 'coolpc', 'cpu', 'AMD Ryzen 7 9800X3D 8 核 16 緒 · AM5', 'demo_10', 'demo_10', 'manual', 1, FALSE, 'new'),
+  ('demo_sinya_cpu', 'demo_10_sinya', 'sinya', 'cpu', 'AMD Ryzen 7 9800X3D 8 核 16 緒 · AM5', 'demo_10', 'demo_10', 'manual', 1, FALSE, 'new'),
+  ('demo_coolpc_cpu', 'demo_11_coolpc', 'coolpc', 'cpu', 'AMD Ryzen 5 9600X 6 核 12 緒 · AM5', 'demo_11', 'demo_11', 'manual', 1, FALSE, 'new'),
+  ('demo_sinya_cpu', 'demo_11_sinya', 'sinya', 'cpu', 'AMD Ryzen 5 9600X 6 核 12 緒 · AM5', 'demo_11', 'demo_11', 'manual', 1, FALSE, 'new'),
+  ('demo_coolpc_cpu', 'demo_12_coolpc', 'coolpc', 'cpu', 'Intel Core Ultra 7 265K 20 核 · LGA 1851', 'demo_12', 'demo_12', 'manual', 1, FALSE, 'new'),
+  ('demo_sinya_cpu', 'demo_12_sinya', 'sinya', 'cpu', 'Intel Core Ultra 7 265K 20 核 · LGA 1851', 'demo_12', 'demo_12', 'manual', 1, FALSE, 'new'),
+  ('demo_coolpc_cpu', 'demo_13_coolpc', 'coolpc', 'cpu', 'AMD Ryzen 9 9950X 16 核 32 緒 · AM5', 'demo_13', 'demo_13', 'manual', 1, FALSE, 'new'),
+  ('demo_sinya_cpu', 'demo_13_sinya', 'sinya', 'cpu', 'AMD Ryzen 9 9950X 16 核 32 緒 · AM5', 'demo_13', 'demo_13', 'manual', 1, FALSE, 'new'),
+  ('demo_coolpc_ram', 'demo_14_coolpc', 'coolpc', 'ram', 'Kingston FURY Beast DDR5 32GB (16×2) · 6000 CL30', 'demo_14', 'demo_14', 'manual', 1, FALSE, 'new'),
+  ('demo_sinya_ram', 'demo_14_sinya', 'sinya', 'ram', 'Kingston FURY Beast DDR5 32GB (16×2) · 6000 CL30', 'demo_14', 'demo_14', 'manual', 1, FALSE, 'new'),
+  ('demo_coolpc_ram', 'demo_15_coolpc', 'coolpc', 'ram', 'G.SKILL Trident Z5 Neo DDR5 64GB (32×2) · 6000 CL30', 'demo_15', 'demo_15', 'manual', 1, FALSE, 'new'),
+  ('demo_sinya_ram', 'demo_15_sinya', 'sinya', 'ram', 'G.SKILL Trident Z5 Neo DDR5 64GB (32×2) · 6000 CL30', 'demo_15', 'demo_15', 'manual', 1, FALSE, 'new'),
+  ('demo_coolpc_ram', 'demo_16_coolpc', 'coolpc', 'ram', 'ADATA XPG Lancer DDR5 32GB (16×2) · 6400 CL32', 'demo_16', 'demo_16', 'manual', 1, FALSE, 'new'),
+  ('demo_sinya_ram', 'demo_16_sinya', 'sinya', 'ram', 'ADATA XPG Lancer DDR5 32GB (16×2) · 6400 CL32', 'demo_16', 'demo_16', 'manual', 1, FALSE, 'new'),
+  ('demo_coolpc_ssd', 'demo_17_coolpc', 'coolpc', 'ssd', 'Samsung 990 PRO 2TB · PCIe 4.0 · M.2', 'demo_17', 'demo_17', 'manual', 1, FALSE, 'new'),
+  ('demo_sinya_ssd', 'demo_17_sinya', 'sinya', 'ssd', 'Samsung 990 PRO 2TB · PCIe 4.0 · M.2', 'demo_17', 'demo_17', 'manual', 1, FALSE, 'new'),
+  ('demo_coolpc_ssd', 'demo_18_coolpc', 'coolpc', 'ssd', 'WD Black SN850X 2TB · PCIe 4.0 · M.2', 'demo_18', 'demo_18', 'manual', 1, FALSE, 'new'),
+  ('demo_sinya_ssd', 'demo_18_sinya', 'sinya', 'ssd', 'WD Black SN850X 2TB · PCIe 4.0 · M.2', 'demo_18', 'demo_18', 'manual', 1, FALSE, 'new'),
+  ('demo_coolpc_ssd', 'demo_19_coolpc', 'coolpc', 'ssd', 'Crucial T500 1TB · PCIe 4.0 · M.2', 'demo_19', 'demo_19', 'manual', 1, FALSE, 'new'),
+  ('demo_sinya_ssd', 'demo_19_sinya', 'sinya', 'ssd', 'Crucial T500 1TB · PCIe 4.0 · M.2', 'demo_19', 'demo_19', 'manual', 1, FALSE, 'new');
+
+INSERT INTO offers VALUES
+  ('demo_coolpc_gpu', 'demo_01_coolpc', 'single', 'base', 15000, 'in_stock', TRUE, NULL, NULL),
+  ('demo_sinya_gpu', 'demo_01_sinya', 'single', 'base', 15200, 'in_stock', TRUE, NULL, NULL),
+  ('demo_sinya_gpu', 'demo_01_sinya', 'bundle', 'bundle01', 13900, 'in_stock', TRUE, NULL, '須搭指定零件'),
+  ('demo_coolpc_gpu', 'demo_02_coolpc', 'single', 'base', 12990, 'in_stock', TRUE, NULL, NULL),
+  ('demo_sinya_gpu', 'demo_02_sinya', 'single', 'base', 12590, 'in_stock', TRUE, NULL, NULL),
+  ('demo_coolpc_gpu', 'demo_03_coolpc', 'single', 'base', 20990, 'in_stock', TRUE, NULL, NULL),
+  ('demo_sinya_gpu', 'demo_03_sinya', 'single', 'base', 21490, 'in_stock', TRUE, NULL, NULL),
+  ('demo_sinya_gpu', 'demo_03_sinya', 'bundle', 'bundle01', 19490, 'in_stock', TRUE, NULL, '須搭指定零件'),
+  ('demo_coolpc_gpu', 'demo_04_coolpc', 'single', 'base', 24990, 'in_stock', TRUE, NULL, NULL),
+  ('demo_sinya_gpu', 'demo_04_sinya', 'single', 'base', 23990, 'in_stock', TRUE, NULL, NULL),
+  ('demo_coolpc_gpu', 'demo_05_coolpc', 'single', 'base', 28990, 'in_stock', TRUE, NULL, NULL),
+  ('demo_sinya_gpu', 'demo_05_sinya', 'single', 'base', 28990, 'in_stock', TRUE, NULL, NULL),
+  ('demo_coolpc_gpu', 'demo_06_coolpc', 'single', 'base', 21990, 'in_stock', TRUE, NULL, NULL),
+  ('demo_sinya_gpu', 'demo_06_sinya', 'single', 'base', NULL, 'out', TRUE, NULL, NULL),
+  ('demo_coolpc_gpu', 'demo_07_coolpc', 'single', 'base', 10490, 'in_stock', TRUE, NULL, NULL),
+  ('demo_sinya_gpu', 'demo_07_sinya', 'single', 'base', 10990, 'in_stock', TRUE, NULL, NULL),
+  ('demo_coolpc_gpu', 'demo_08_coolpc', 'single', 'base', NULL, 'out', TRUE, NULL, NULL),
+  ('demo_sinya_gpu', 'demo_08_sinya', 'single', 'base', 39890, 'in_stock', TRUE, NULL, NULL),
+  ('demo_coolpc_gpu', 'demo_09_coolpc', 'single', 'base', NULL, 'out', TRUE, NULL, NULL),
+  ('demo_sinya_gpu', 'demo_09_sinya', 'single', 'base', NULL, 'out', TRUE, NULL, NULL),
+  ('demo_coolpc_cpu', 'demo_10_coolpc', 'single', 'base', 15990, 'in_stock', TRUE, NULL, NULL),
+  ('demo_sinya_cpu', 'demo_10_sinya', 'single', 'base', 15690, 'in_stock', TRUE, NULL, NULL),
+  ('demo_sinya_cpu', 'demo_10_sinya', 'bundle', 'bundle01', 14990, 'in_stock', TRUE, NULL, '須搭指定零件'),
+  ('demo_coolpc_cpu', 'demo_11_coolpc', 'single', 'base', 6390, 'in_stock', TRUE, NULL, NULL),
+  ('demo_sinya_cpu', 'demo_11_sinya', 'single', 'base', 6590, 'in_stock', TRUE, NULL, NULL),
+  ('demo_coolpc_cpu', 'demo_12_coolpc', 'single', 'base', 11290, 'in_stock', TRUE, NULL, NULL),
+  ('demo_sinya_cpu', 'demo_12_sinya', 'single', 'base', 10990, 'in_stock', TRUE, NULL, NULL),
+  ('demo_coolpc_cpu', 'demo_13_coolpc', 'single', 'base', 18990, 'in_stock', TRUE, NULL, NULL),
+  ('demo_sinya_cpu', 'demo_13_sinya', 'single', 'base', 19590, 'in_stock', TRUE, NULL, NULL),
+  ('demo_coolpc_ram', 'demo_14_coolpc', 'single', 'base', 3290, 'in_stock', TRUE, NULL, NULL),
+  ('demo_sinya_ram', 'demo_14_sinya', 'single', 'base', 3190, 'in_stock', TRUE, NULL, NULL),
+  ('demo_coolpc_ram', 'demo_15_coolpc', 'single', 'base', 6490, 'in_stock', TRUE, NULL, NULL),
+  ('demo_sinya_ram', 'demo_15_sinya', 'single', 'base', 6590, 'in_stock', TRUE, NULL, NULL),
+  ('demo_coolpc_ram', 'demo_16_coolpc', 'single', 'base', 3590, 'in_stock', TRUE, NULL, NULL),
+  ('demo_sinya_ram', 'demo_16_sinya', 'single', 'base', 3390, 'in_stock', TRUE, NULL, NULL),
+  ('demo_coolpc_ssd', 'demo_17_coolpc', 'single', 'base', 5190, 'in_stock', TRUE, NULL, NULL),
+  ('demo_sinya_ssd', 'demo_17_sinya', 'single', 'base', 4990, 'in_stock', TRUE, NULL, NULL),
+  ('demo_coolpc_ssd', 'demo_18_coolpc', 'single', 'base', 4590, 'in_stock', TRUE, NULL, NULL),
+  ('demo_sinya_ssd', 'demo_18_sinya', 'single', 'base', 4690, 'in_stock', TRUE, NULL, NULL),
+  ('demo_coolpc_ssd', 'demo_19_coolpc', 'single', 'base', 2690, 'in_stock', TRUE, NULL, NULL),
+  ('demo_sinya_ssd', 'demo_19_sinya', 'single', 'base', NULL, 'out', TRUE, NULL, NULL);
+
+INSERT INTO qa_results VALUES
+ ('01 主分類八類',(SELECT count(*)=8 FROM categories)),
+ ('02 子分類二十六類',(SELECT count(*)=26 FROM subcategories)),
+ ('03 規格六十一項',(SELECT count(*)=61 FROM attribute_defs)),
+ ('04 十種情境',(SELECT count(*)=10 FROM scenarios)),
+ ('05 十九筆完整商品',(SELECT count(*)=19 FROM v_catalog)),
+ ('06 任搭價不影響單買',(SELECT best_ntd=15000 AND gap_ntd=200 AND best_store='coolpc' FROM v_price_board WHERE product_id='demo_01')),
+ ('07 欣亞較低',(SELECT best_ntd=12590 AND best_store='sinya' FROM v_price_board WHERE product_id='demo_02')),
+ ('08 同價保留兩店',(SELECT best_store='tie' AND gap_ntd=0 FROM v_price_board WHERE product_id='demo_05')),
+ ('09 單一現貨無價差',(SELECT best_ntd=21990 AND gap_ntd IS NULL FROM v_price_board WHERE product_id='demo_06')),
+ ('10 兩店缺貨不計零元',(SELECT best_ntd IS NULL AND best_store='none' FROM v_price_board WHERE product_id='demo_09')),
+ ('11 兩店缺貨不入榜',NOT EXISTS(SELECT 1 FROM v_cp_rank WHERE product_id='demo_09')),
+ ('12 每千元效能',(SELECT round(cp_value,2)=6.67 FROM v_cp_rank WHERE suite_id='demo_gpu_game_1440' AND product_id='demo_01')),
+ ('13 同名容量分開',(SELECT count(DISTINCT num_value)=2 FROM product_specs WHERE product_id IN ('demo_01','demo_09') AND attr_key='vram_gb')),
+ ('14 只在同一測試排名',(SELECT count(*)=8 AND min(cp_rank)=1 FROM v_cp_rank WHERE suite_id='demo_gpu_game_1440')),
+ ('15 歷史價排除任搭',(SELECT min(daily_low_ntd)=15200 FROM v_daily_prices WHERE product_id='demo_01' AND merchant_code='sinya'));
+
+INSERT INTO app_users VALUES ('demo_user','local:demo');
+INSERT INTO builds VALUES ('demo_cart','demo_user','試算清單');
+INSERT INTO build_items VALUES ('demo_cart','gpu','demo_06',1),('demo_cart','cpu','demo_10',1);
+INSERT INTO qa_results VALUES
+ ('16 缺件時單店不報總價',(SELECT coolpc_total=37980 AND sinya_total IS NULL AND mixed_total=37680 FROM v_build_totals WHERE build_id='demo_cart'));
+
+-- 只有範例資料會在同一測試交易內被改變，結束時整筆復原。
+UPDATE import_runs SET captured_at=CURRENT_TIMESTAMP - INTERVAL '25 hours' WHERE run_id='demo_coolpc_gpu';
+INSERT INTO qa_results VALUES
+ ('17 過期價退出最低價',(SELECT best_ntd=15200 AND best_store='sinya' FROM v_price_board WHERE product_id='demo_01')),
+ ('18 過期但保留歷史',EXISTS(SELECT 1 FROM v_daily_prices WHERE product_id='demo_01' AND merchant_code='coolpc'));
+UPDATE import_runs SET captured_at=CURRENT_TIMESTAMP - INTERVAL '1 hour' WHERE run_id='demo_coolpc_gpu';
+UPDATE offers SET tax_included=NULL WHERE listing_id='demo_01_coolpc';
+INSERT INTO qa_results VALUES ('19 稅別未知排除',(SELECT best_ntd=15200 FROM v_price_board WHERE product_id='demo_01'));
+UPDATE offers SET tax_included=TRUE WHERE listing_id='demo_01_coolpc';
+UPDATE observations SET condition_code='refurb' WHERE listing_id='demo_01_coolpc';
+INSERT INTO qa_results VALUES ('20 整新品排除',(SELECT best_ntd=15200 FROM v_price_board WHERE product_id='demo_01'));
+UPDATE observations SET condition_code='new',match_state='pending' WHERE listing_id='demo_01_coolpc';
+INSERT INTO qa_results VALUES ('21 待審商品不合併',(SELECT best_ntd=15200 FROM v_price_board WHERE product_id='demo_01'));
+UPDATE observations SET match_state='manual' WHERE listing_id='demo_01_coolpc';
+UPDATE offers SET expires_at=CURRENT_TIMESTAMP - INTERVAL '30 minutes' WHERE listing_id='demo_01_coolpc';
+INSERT INTO qa_results VALUES ('22 已截止不計價',(SELECT best_ntd=15200 FROM v_price_board WHERE product_id='demo_01'));
+UPDATE offers SET expires_at=NULL WHERE listing_id='demo_01_coolpc';
+INSERT INTO import_runs VALUES ('demo_bad','coolpc','gpu',CURRENT_TIMESTAMP,'quarantine',7,9,TRUE,'test','fixture:bad',NULL);
+INSERT INTO qa_results VALUES ('23 隔離批次不覆蓋',(SELECT best_ntd=15000 FROM v_price_board WHERE product_id='demo_01'));
+INSERT INTO import_runs VALUES ('demo_new','coolpc','gpu',CURRENT_TIMESTAMP,'approved',9,9,TRUE,'test','fixture:new',NULL);
+INSERT INTO qa_results VALUES ('24 筆數不完整不切換',(SELECT best_ntd=15000 FROM v_price_board WHERE product_id='demo_01'));
+INSERT INTO observations SELECT 'demo_new',listing_id,merchant_code,category_code,raw_title,spec_fingerprint,product_id,match_state,confidence,has_conflict,condition_code
+ FROM observations WHERE run_id='demo_coolpc_gpu';
+INSERT INTO offers SELECT 'demo_new',listing_id,price_type,condition_id,price_ntd,
+ CASE WHEN listing_id='demo_01_coolpc' THEN 'out' ELSE stock_state END,tax_included,expires_at,promo_note
+ FROM offers WHERE run_id='demo_coolpc_gpu';
+INSERT INTO qa_results VALUES ('25 最新缺貨不能回補',(SELECT best_ntd=15200 AND coolpc_ntd IS NULL FROM v_price_board WHERE product_id='demo_01'));
+DELETE FROM product_specs WHERE product_id='demo_01' AND attr_key='vram_gb';
+INSERT INTO qa_results VALUES ('26 必填缺漏阻止發布',EXISTS(SELECT 1 FROM v_missing_specs WHERE product_id='demo_01') AND NOT EXISTS(SELECT 1 FROM v_catalog WHERE product_id='demo_01'));
+UPDATE benchmark_suites SET higher_is_better=FALSE,reference_value=50 WHERE suite_id='demo_ram_latency';
+INSERT INTO qa_results VALUES ('27 耗時指標反向計分',(SELECT perf_index=50 FROM v_performance WHERE product_id='demo_14' AND suite_id='demo_ram_latency'));
+SELECT case_name,passed FROM qa_results ORDER BY case_name;
+SELECT count(*) AS passed_count FROM qa_results WHERE passed;
+ROLLBACK;
