@@ -2,7 +2,7 @@
 import httpx
 import re
 from bs4 import BeautifulSoup
-from config import REQUEST_DELAY_MIN, REQUEST_DELAY_MAX, USER_AGENT, RETRY_TIMES
+from config import REQUEST_DELAY_MIN, REQUEST_DELAY_MAX, USER_AGENT, RETRY_TIMES, RETRY_BACKOFF
 from db import upsert_listing, insert_price_snapshot
 import random
 import time

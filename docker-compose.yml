@@ -30,7 +30,8 @@ services:
       - ./services/scraper:/app
     working_dir: /app
     environment:
-      DATABASE_URL: postgresql://hwprice:hwprice2027@db:5432/hardware_price_hub
+      DATABASE_URL: postgresql://hwprice:***@db:5432/hardware_price_hub
+      PYTHONPATH: /app
     command: >
       bash -c "pip install -r requirements.txt &&
                python -c 'import time; time.sleep(10)' &&
