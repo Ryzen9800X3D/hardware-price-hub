@@ -4,7 +4,9 @@
 
 ## 🌐 內建網頁
 
-**比價平台：** http://192.168.10.101:3001
+**GitHub Pages（公網）：** https://ryzen9800x3d.github.io/hardware-price-hub/
+
+**本地部署：** http://192.168.10.101:3001
 
 - 搜尋品名（例：RTX5060）即跨通路比價
 - 資料每 6 小時自動更新（原價屋估價單 + 欣亞 gateway API）
