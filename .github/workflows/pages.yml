@@ -1,0 +1,91 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "0 */6 * * *"   # 每 6 小時自動更新（UTC，= 本地 08:00/14:00/20:00/02:00）
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: hwprice
+          POSTGRES_PASSWORD: hwprice2027
+          POSTGRES_DB: hardware_price_hub
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U hwprice"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install scraper deps
+        run: pip install httpx chardet "sqlalchemy>=2.0" "psycopg[binary]" beautifulsoup4 lxml
+
+      - name: Init DB schema
+        run: PGPASSWORD=*** psql -h localhost -U hwprice -d hardware_price_hub -f db/init.sql
+
+      - name: Run scrapers (coolpc + sinya)
+        env:
+          DATABASE_URL: postgresql://hwprice:***@localhost:5432/hardware_price_hub
+          PYTHONPATH: services/scraper
+        run: |
+          python services/scraper/collectors/coolpc.py
+          python services/scraper/collectors/sinya.py
+
+      - name: Export static JSON
+        env:
+          DATABASE_URL: postgresql://hwprice:***@localhost:5432/hardware_price_hub
+        run: python services/scraper/export_json.py
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+
+      - name: Build Next.js (static export)
+        working-directory: apps/web
+        run: |
+          npm ci
+          npm run build
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: apps/web/out
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
