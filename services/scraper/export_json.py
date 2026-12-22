@@ -20,10 +20,12 @@ def export():
                    pl.raw_title, m.code as merchant, m.name as merchant_name,
                    ps.price_ntd,
                    ps.in_stock,
-                   ps.scraped_at
+                   ps.scraped_at,
+                   c.slug as category
             FROM product_listings pl
             JOIN merchants m ON m.id = pl.merchant_id
             JOIN price_snapshots ps ON ps.listing_id = pl.id
+            LEFT JOIN categories c ON c.id = pl.category_id
             WHERE pl.is_active = TRUE
             ORDER BY pl.raw_title, m.code, ps.scraped_at DESC
         """))
@@ -36,6 +38,7 @@ def export():
                 "price": r.price_ntd,
                 "in_stock": r.in_stock,
                 "updated": str(r.scraped_at)[:10],
+                "category": r.category or "other",
             })
 
     os.makedirs(os.path.dirname(OUT), exist_ok=True)

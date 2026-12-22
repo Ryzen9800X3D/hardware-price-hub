@@ -60,6 +60,9 @@ jobs:
           python services/scraper/collectors/coolpc.py
           python services/scraper/collectors/sinya.py
 
+      - name: Classify products (SQL)
+        run: PGPASSWORD=hwprice2027 psql -h localhost -U hwprice -d hardware_price_hub -f db/classify.sql
+
       - name: Export static JSON
         env:
           DATABASE_URL: postgresql://hwprice:hwprice2027@localhost:5432/hardware_price_hub

@@ -9,25 +9,28 @@ interface Product {
   price: number;
   in_stock: boolean;
   updated: string;
+  category: string;
 }
 
 interface Grouped {
   title: string;
+  category: string;
   coolpc?: Product;
   sinya?: Product;
 }
 
-// 品類關鍵字＋排除規則（筆電/整機/線材/扇不混入零件類）
-const CATEGORIES: { key: string; label: string; patterns: RegExp[]; exclude?: RegExp; softExclude?: RegExp; keep?: RegExp }[] = [
-  { key: "all", label: "全部", patterns: [] },
-  { key: "gpu", label: "顯示卡", patterns: [/RTX\s*\d{4}/i, /GTX\s*\d{4}/i, /RX\s?\d{3,4}/i, /顯示卡/, /顯卡/], exclude: /筆電|筆記型|電競筆電|遊戲主機|桌上型|整機|套裝|DIY機|電腦主機|工作站|電競電腦|電腦|\d+\.?\d*吋|機殼|透側|透測|玻璃|U高|塔散|支架|支撐架|顯卡長|顯卡架|顯卡用|顯卡支撐|顯卡\d|直立|警報線|監視|延長線/, softExclude: /反向扇|風扇|連接線|傳輸線|線材|RPM|PWM/, keep: /顯示卡|RTX|GTX|雙風扇|三風扇/ },
-  { key: "cpu", label: "處理器", patterns: [/Ryzen\s*\d/i, /Core\s*i[3579]/i, /CPU/i, /處理器/], exclude: /筆電|筆記型|電競筆電|遊戲主機|桌上型|整機|套裝|DIY機|電腦主機|工作站|電競電腦|電腦|\d+\.?\d*吋|機殼|U高|CPU高|空冷|散熱器/, softExclude: /風扇|支架|支撐架|連接線|傳輸線|線材|延長線/, keep: /Ryzen|Core\s*i[3579]|處理器/ },
-  { key: "mb", label: "主機板", patterns: [/主機板/, /B650/, /X670/, /Z790/, /B760/, /H610/, /X870/, /B850/], exclude: /筆電|筆記型|電競筆電|支撐架|支架|連接線|傳輸線|線材|延長線/ },
-  { key: "ram", label: "記憶體", patterns: [/DDR[45]/i, /記憶體/], exclude: /筆電|筆記型|電競筆電|支撐架|支架|連接線|傳輸線|線材|延長線/ },
-  { key: "ssd", label: "固態硬碟", patterns: [/SSD/i, /NVMe/i, /M\.2/i, /固態/], exclude: /筆電|筆記型|電競筆電|支撐架|支架|連接線|傳輸線|線材|延長線/ },
-  { key: "psu", label: "電源", patterns: [/電源/, /PSU/i, /\d{3,4}W/, /80\s*PLUS/i], exclude: /電源線|電源轉接|延長線|線材|支撐架|支架|筆電|筆記型|電競筆電|遊戲主機|桌上型|整機|套裝|電腦主機|工作站|電競電腦/ },
-  { key: "case", label: "機殼", patterns: [/機殼/, /CH\d+/i], exclude: /筆電|筆記型|支撐架|支架|連接線|傳輸線|線材|延長線/ },
-  { key: "cooler", label: "散熱", patterns: [/散熱/, /水冷/, /空冷/, /COOLER/i], exclude: /筆電|筆記型|支撐架|支架|連接線|傳輸線|線材|延長線/ },
+// 品類分頁（分類邏輯在 SQL：db/classify.sql，前端只讀 category 欄位）
+const TABS: { key: string; label: string }[] = [
+  { key: "all", label: "全部" },
+  { key: "gpu", label: "顯示卡" },
+  { key: "cpu", label: "處理器" },
+  { key: "mb", label: "主機板" },
+  { key: "ram", label: "記憶體" },
+  { key: "ssd", label: "固態硬碟" },
+  { key: "psu", label: "電源" },
+  { key: "case", label: "機殼" },
+  { key: "cooler", label: "散熱" },
+  { key: "other", label: "其他" },
 ];
 
 // 品類圖示與漸層（商品圖佔位）
@@ -41,16 +44,8 @@ const CAT_STYLE: Record<string, { emoji: string; bg: string }> = {
   psu: { emoji: "⚡", bg: "linear-gradient(135deg,#a16207,#facc15)" },
   case: { emoji: "🖥️", bg: "linear-gradient(135deg,#334155,#64748b)" },
   cooler: { emoji: "❄️", bg: "linear-gradient(135deg,#0369a1,#38bdf8)" },
+  other: { emoji: "📦", bg: "linear-gradient(135deg,#57534e,#a8a29e)" },
 };
-
-function matchCategory(title: string, patterns: RegExp[], exclude?: RegExp, softExclude?: RegExp, keep?: RegExp): boolean {
-  if (patterns.length === 0) return true;
-  // 硬排除（筆電/整機/電腦）：永不救回
-  if (exclude && exclude.test(title)) return false;
-  // 軟排除（風扇/線材/支架）：keep 命中可救回（例：雙風扇顯卡）
-  if (softExclude && softExclude.test(title) && !(keep && keep.test(title))) return false;
-  return patterns.some((p) => p.test(title));
-}
 
 export default function Home() {
   const [products, setProducts] = useState<Product[]>([]);
@@ -66,12 +61,12 @@ export default function Home() {
       .catch(() => setLoading(false));
   }, []);
 
-  // 同款分組（兩家並排）
+  // 同款分組（兩家並排）；category 取自 SQL 分類
   const grouped = useMemo(() => {
     const map = new Map<string, Grouped>();
     for (const p of products) {
       const key = p.title.replace(/\s+/g, "");
-      if (!map.has(key)) map.set(key, { title: p.title });
+      if (!map.has(key)) map.set(key, { title: p.title, category: p.category || "other" });
       const g = map.get(key)!;
       if (p.merchant === "coolpc") g.coolpc = p;
       if (p.merchant === "sinya") g.sinya = p;
@@ -80,12 +75,7 @@ export default function Home() {
   }, [products]);
 
   const filtered = useMemo(() => {
-    const c = CATEGORIES.find((x) => x.key === cat);
-    const patterns = c?.patterns ?? [];
-    const exclude = c?.exclude;
-    const softExclude = c?.softExclude;
-    const keep = c?.keep;
-    let list = grouped.filter((g) => matchCategory(g.title, patterns, exclude, softExclude, keep));
+    let list = cat === "all" ? grouped : grouped.filter((g) => g.category === cat);
     if (q.trim()) {
       const kw = q.trim().toLowerCase();
       list = list.filter((g) => g.title.toLowerCase().includes(kw));
@@ -99,7 +89,7 @@ export default function Home() {
   const shown = filtered.slice(0, 120);
   const style = CAT_STYLE[cat] ?? CAT_STYLE.all;
 
-  // 購物站风格：商品卡片
+  // 購物站風格：商品卡片
   const merchantRow = (name: string, p: Product | undefined, isLowest: boolean) => (
     <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "7px 0", borderTop: "1px solid #f1f5f9" }}>
       <div style={{ display: "flex", alignItems: "baseline", gap: 8, minWidth: 0 }}>
@@ -148,7 +138,7 @@ export default function Home() {
         </div>
         {/* 品類 tabs */}
         <div style={{ maxWidth: 1280, margin: "0 auto", padding: "0 16px 10px", display: "flex", gap: 8, overflowX: "auto" }}>
-          {CATEGORIES.map((c) => (
+          {TABS.map((c) => (
             <button
               key={c.key}
               onClick={() => setCat(c.key)}

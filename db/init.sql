@@ -28,6 +28,7 @@ CREATE TABLE IF NOT EXISTS product_listings (
     id SERIAL PRIMARY KEY,
     merchant_id INT REFERENCES merchants(id),
     canonical_product_id INT REFERENCES canonical_products(id),  -- Nullable
+    category_id INT REFERENCES categories(id),  -- SQL 分類（db/classify.sql）
     raw_title VARCHAR(500) NOT NULL,
     merchant_sku_id VARCHAR(200),
     product_url VARCHAR(500),
