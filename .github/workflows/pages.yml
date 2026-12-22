@@ -52,6 +52,9 @@ jobs:
       - name: Init DB schema
         run: PGPASSWORD=hwprice2027 psql -h localhost -U hwprice -d hardware_price_hub -f db/init.sql
 
+      - name: Init rigscope schema
+        run: PGPASSWORD=hwprice2027 psql -h localhost -U hwprice -d hardware_price_hub -f db/RigScope_01_Schema.sql
+
       - name: Run scrapers (coolpc + sinya)
         env:
           DATABASE_URL: postgresql://hwprice:hwprice2027@localhost:5432/hardware_price_hub
