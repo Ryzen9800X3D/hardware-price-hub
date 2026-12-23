@@ -26,9 +26,12 @@ UPDATE product_listings SET category_id = CASE
        AND raw_title !~ '筆電|筆記型|電競筆電|遊戲主機|電競主機|桌上型|整機|套裝|DIY機|電腦主機|工作站|電競電腦|電腦|MacBook|Mac |iPad|平板|支撐架|支架|連接線|傳輸線|線材|延長線|主機板|晶片組|WIFI|M-ATX|ATX|ITX|相電源|DIMM|掌機|Ally|NAS|FLASHSTOR|螢幕|顯示器|時脈|EliteDesk|ProDesk|OptiPlex|ThinkCentre|ThinkStation|Tower|AIO|準系統|NUC|BNUC|Mini\s*PC|\d+\.?\d*吋|\d+型|R[3579]\s*\d{4}G|Pentium|Celeron|AP\d{3}|AM\d{3}[A-Z]|MSI\s*PRO\s*AP|MSI\s*Modern'
     THEN 4
   -- 固態硬碟(5)：SSD/NVMe/M.2＋容量（排除散熱片/外接盒/轉接卡/整機/筆電/NAS/含CPU型號的整機）
+  -- 容量需為獨立 token（前后非英數字），避免 USB10G/AS-T10G3 等傳輸速度誤判為容量
   WHEN raw_title ~* 'SSD|NVMe|M\.2|固態'
-       AND raw_title ~* '\d+\s*(TB|GB|G|T)'
-       AND raw_title !~ '筆電|筆記型|電競筆電|遊戲主機|電競主機|桌上型|整機|套裝|DIY機|電腦主機|工作站|電競電腦|電腦|MacBook|Mac |iPad|平板|支撐架|支架|連接線|傳輸線|線材|延長線|外接盒|擴充卡|PCIe\s*擴充|PCI-E|FLASHSTOR|NAS|群暉|Synology|QNAP|R[3579]\s*\d{4}G|Pentium|Celeron|\d+型'
+       AND raw_title ~* '(^|[^A-Za-z0-9])(\d+)\s*(TB|GB|G|T)([^A-Za-z]|$)'
+       AND raw_title !~ '\d+\s*Gb'
+       AND raw_title !~ 'USB.?\d+G'
+       AND raw_title !~ '筆電|筆記型|電競筆電|遊戲主機|電競主機|桌上型|整機|套裝|DIY機|電腦主機|工作站|電競電腦|電腦|MacBook|Mac |iPad|平板|支撐架|支架|連接線|傳輸線|線材|延長線|外接盒|擴充卡|PCIe\s*擴充|PCI-E|FLASHSTOR|NAS|群暉|Synology|QNAP|R[3579]\s*\d{4}G|Pentium|Celeron|\d+型|對烤|雙規'
     THEN 5
   -- 電源(6)：電源型號＋額定功率（排除電源線/傳輸線/整機）
   WHEN raw_title ~* '電源|PSU|\d{3,4}W|80\s*PLUS'
