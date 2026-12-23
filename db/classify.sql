@@ -16,29 +16,29 @@ UPDATE product_listings SET category_id = CASE
        AND raw_title !~ '筆電|筆記型|電競筆電|遊戲主機|電競主機|桌上型|整機|套裝|DIY機|電腦主機|工作站|電競電腦|電腦|MacBook|Mac |iPad|平板|\d+\.?\d*吋|\d{3,4}(H|HK|HQ|HX|HS)[/\s,]|PC($|[^A-Za-z0-9])|機殼|U高|CPU高|空冷|散熱器'
        AND (raw_title !~ '風扇|支架|支撐架|連接線|傳輸線|線材|延長線' OR raw_title ~* 'Ryzen|Core\s*(Ultra\s*)?i?[3579]|處理器')
     THEN 1
-  -- 主機板(3)
+  -- 主機板(3)（排除整機/筆電）
   WHEN raw_title ~* '主機板|B650|X670|Z790|B760|H610|X870|B850|Z890'
-       AND raw_title !~ '筆電|筆記型|電競筆電|支撐架|支架|連接線|傳輸線|線材|延長線'
+       AND raw_title !~ '筆電|筆記型|電競筆電|遊戲主機|電競主機|桌上型|整機|套裝|DIY機|電腦主機|工作站|電競電腦|電腦|MacBook|Mac |iPad|平板|支撐架|支架|連接線|傳輸線|線材|延長線'
     THEN 3
-  -- 記憶體(4)：DDR4/DDR5
+  -- 記憶體(4)：DDR4/DDR5（排除整機/筆電，避免電競電腦內的 DDR5 被誤分）
   WHEN raw_title ~* 'DDR[45]|記憶體'
-       AND raw_title !~ '筆電|筆記型|電競筆電|支撐架|支架|連接線|傳輸線|線材|延長線'
+       AND raw_title !~ '筆電|筆記型|電競筆電|遊戲主機|電競主機|桌上型|整機|套裝|DIY機|電腦主機|工作站|電競電腦|電腦|MacBook|Mac |iPad|平板|支撐架|支架|連接線|傳輸線|線材|延長線'
     THEN 4
-  -- 固態硬碟(5)：SSD/NVMe/M.2
+  -- 固態硬碟(5)：SSD/NVMe/M.2（排除整機/筆電）
   WHEN raw_title ~* 'SSD|NVMe|M\.2|固態'
-       AND raw_title !~ '筆電|筆記型|電競筆電|支撐架|支架|連接線|傳輸線|線材|延長線'
+       AND raw_title !~ '筆電|筆記型|電競筆電|遊戲主機|電競主機|桌上型|整機|套裝|DIY機|電腦主機|工作站|電競電腦|電腦|MacBook|Mac |iPad|平板|支撐架|支架|連接線|傳輸線|線材|延長線'
     THEN 5
   -- 電源(6)：排除電源線/轉接線/整機
   WHEN raw_title ~* '電源|PSU|\d{3,4}W|80\s*PLUS'
        AND raw_title !~ '電源線|電源轉接|延長線|線材|支撐架|支架|筆電|筆記型|電競筆電|遊戲主機|電競主機|桌上型|整機|套裝|電腦主機|工作站|電競電腦|MacBook|Mac |iPad|平板'
     THEN 6
-  -- 機殼(7)
+  -- 機殼(7)（排除整機/筆電）
   WHEN raw_title ~* '機殼|CH\d+'
-       AND raw_title !~ '筆電|筆記型|支撐架|支架|連接線|傳輸線|線材|延長線'
+       AND raw_title !~ '筆電|筆記型|電競筆電|遊戲主機|電競主機|桌上型|整機|套裝|DIY機|電腦主機|工作站|電競電腦|電腦|MacBook|Mac |iPad|平板|支撐架|支架|連接線|傳輸線|線材|延長線'
     THEN 7
-  -- 散熱(8)：水冷/空冷
+  -- 散熱(8)：水冷/空冷（排除整機/筆電）
   WHEN raw_title ~* '散熱|水冷|空冷|COOLER'
-       AND raw_title !~ '筆電|筆記型|支撐架|支架|連接線|傳輸線|線材|延長線'
+       AND raw_title !~ '筆電|筆記型|電競筆電|遊戲主機|電競主機|桌上型|整機|套裝|DIY機|電腦主機|工作站|電競電腦|電腦|MacBook|Mac |iPad|平板|支撐架|支架|連接線|傳輸線|線材|延長線'
     THEN 8
   ELSE NULL
 END;

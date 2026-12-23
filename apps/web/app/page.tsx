@@ -216,7 +216,8 @@ export default function Home() {
     const qs = query.trim().split(/\s+/).filter(Boolean).map(norm);
     const bud = Number(budget);
     const list = products.filter((p) => {
-      if (p.cat !== cat) return false;
+      // 有搜尋字時跨分類搜尋（修：顯卡頁搜 9800X3D 找不到的問題）
+      if (qs.length === 0 && p.cat !== cat) return false;
       if (qs.length) {
         const src = norm([p.brand, p.name, p.spec, CATS[p.cat]].join(" "));
         if (!qs.every((s) => src.includes(s))) return false;
