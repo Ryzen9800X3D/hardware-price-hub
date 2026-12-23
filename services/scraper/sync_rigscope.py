@@ -48,7 +48,8 @@ def parse_specs(cat, title):
             m = re.search(r"(\d+)G(?![Bb])", t)  # 32G 但不是 32GB（避免抓 RAM）
         if not m:
             m = re.search(r"(\d+)\s*GB(?!\s*DDR)", t, re.I)  # XXGB 但後面不是 DDR
-        specs["vram_gb"] = ("int", int(m.group(1)) if m else None)  # 無預設值，留 None
+        if m:  # 有標註才加入 specs，避免 CHECK constraint 違規（num_value>0）
+            specs["vram_gb"] = ("int", int(m.group(1)))
         m = re.search(r"([二三四雙三])風扇|(\d)\s*風扇", t)
         fans = {"二": 2, "三": 3, "四": 4}.get(m.group(1)) if m and m.group(1) else (int(m.group(2)) if m else None)
         if fans:
