@@ -24,7 +24,7 @@ BRAND_ALIASES = {
 CATEGORY_KEYWORDS = {
     "gpu": ["顯卡", "顯示卡", "GPU", "RTX", "GTX", "RX", "Arc"],
     "cpu": ["CPU", "處理器", "Ryzen", "Core", "i5", "i7", "i9", "R5", "R7", "R9"],
-    "mb": ["主機板", "主機板", "MB", "B650", "X670", "Z790", "B760", "H610"],
+    "mb": ["主機板", "MB", "B650", "X670", "Z790", "B760", "H610"],
     "ram": ["記憶體", "RAM", "DDR4", "DDR5"],
     "ssd": ["固態", "SSD", "NVMe", "M.2"],
     "psu": ["電源", "PSU", "W", "80 PLUS"],

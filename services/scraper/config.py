@@ -8,7 +8,7 @@ REQUEST_DELAY_MAX = 3.0
 RETRY_TIMES = 3
 RETRY_BACKOFF = 2.0
 
-# 筆數異常保護：骤減超過此比例不覆蓋
+# 筆數異常保護：驟減超過此比例不覆蓋
 COUNT_DROP_THRESHOLD = 0.20
 
 USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36"

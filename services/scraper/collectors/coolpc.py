@@ -9,7 +9,7 @@ from db import upsert_listing, insert_price_snapshot
 
 BASE = "https://www.coolpc.com.tw"
 
-# 品類關鍵字分類（用于 MVP 快速分類）
+# 品類關鍵字分類（用於 MVP 快速分類）
 CATEGORY_PATTERNS = {
     "gpu": [r"RTX\s*\d{4}", r"GTX\s*\d{4}", r"RX\s*\d{3,4}", r"Arc\s*A\d", r"顯示卡", r"顯卡"],
     "cpu": [r"Ryzen\s*\d", r"Core\s*i[3579]", r"CPU", r"處理器"],
@@ -88,7 +88,7 @@ def collect(category=None):
     count = 0
     with httpx.Client(headers={"User-Agent": USER_AGENT}, verify=False, timeout=30) as client:
         raw = fetch_page(client, f"{BASE}/evaluate.php")
-        # Big5 解碼（errors=replace 防个别字元失败）
+        # Big5 解碼（errors=replace 防個別字元失敗）
         try:
             html = raw.decode('big5')
         except UnicodeDecodeError:

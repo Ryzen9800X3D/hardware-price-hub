@@ -98,12 +98,12 @@ CREATE INDEX IF NOT EXISTS idx_rec_cache_scenario ON recommendation_cache(catego
 
 -- Seed data
 INSERT INTO categories (slug, name) VALUES
-    ('cpu', 'CPU 處理器'),
+    ('cpu', '處理器'),
     ('gpu', '顯示卡'),
     ('mb', '主機板'),
     ('ram', '記憶體'),
     ('ssd', '固態硬碟'),
-    ('psu', '電源供应器'),
+    ('psu', '電源供應器'),
     ('case', '機殼'),
     ('cooler', '散熱器')
 ON CONFLICT (slug) DO NOTHING;

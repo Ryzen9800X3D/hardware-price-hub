@@ -16,7 +16,7 @@ CATEGORY_KEYWORDS = {
     "mb": ["主機板", "B850", "X870", "Z890", "B860"],
     "ram": ["DDR5", "DDR4"],
     "ssd": ["SSD", "NVMe"],
-    "psu": ["電源供应器", "80 PLUS"],
+    "psu": ["電源供應器", "80 PLUS"],
     "case": ["機殼"],
     "cooler": ["水冷", "空冷", "散熱器"],
 }
