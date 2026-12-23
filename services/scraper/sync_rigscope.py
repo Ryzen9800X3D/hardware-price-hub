@@ -117,8 +117,8 @@ def parse_specs(cat, title):
             m = re.search(r"(\d{4})(?=\s*CL)", t)
         if m:
             specs["speed_mts"] = ("int", int(m.group(1)))
-        # 容量：套裝總容量（第一個 GB 數字）
-        m = re.search(r"(\d+)\s*GB", t, re.I)
+        # 容量：套裝總容量（第一個 GB/G 數字；lookbehind 避免 "2.5Gb" 誤抓 5）
+        m = re.search(r"(?<![\d.])(\d+)\s*GB?(?![A-Z])", t, re.I)
         if m:
             specs["total_gb"] = ("int", int(m.group(1)))
         # 條數：只認明確的 "8GB×2" 標註（避免 UMAX 的 X 被誤判）

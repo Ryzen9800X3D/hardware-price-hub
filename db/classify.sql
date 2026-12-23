@@ -5,9 +5,9 @@
 ALTER TABLE product_listings ADD COLUMN IF NOT EXISTS category_id INTEGER REFERENCES categories(id);
 
 UPDATE product_listings SET category_id = CASE
-  -- 顯示卡(2)：RTX/GTX/RX 系列＋顯示卡/顯卡
+  -- 顯示卡(2)：RTX/GTX/GT 系列＋顯示卡/顯卡
   -- 硬排除：筆電/整機/品牌機型號/筆電系列/機殼配件/支架/線材/筆電CPU(H系)
-  WHEN raw_title ~* '(RTX|GTX)\s*\d{4}|RX\s?\d{3,4}|顯示卡|顯卡'
+  WHEN raw_title ~* '(RTX|GTX|GT)\s*\d{4}|RX\s?\d{3,4}|顯示卡|顯卡'
        AND raw_title !~ '筆電|筆記型|電競筆電|遊戲主機|電競主機|桌上型|整機|套裝|DIY機|電腦主機|工作站|電競電腦|電腦|MacBook|Mac |iPad|平板|\d+\.?\d*吋|\d{3,4}(H|HK|HQ|HX|HS)[/\s,]|PC($|[^A-Za-z0-9])|機殼|透側|透測|玻璃|U高|塔散|支架|支撐架|顯卡長|顯卡架|顯卡用|顯卡支撐|顯卡\d|直立|警報線|監視|延長線|AGENT|量子|ROG\s*GR|Infinite|Vivobook|Zenbook|ExpertBook|Chromebook|ROG\s*Flow|Predator|Helios|Nitro|Legion|Strix\s*G\s|TUF\s*Gaming\s*[AF]\d|MSI\s*Edge'
        AND (raw_title !~ '反向扇|風扇|連接線|傳輸線|線材|RPM|PWM' OR raw_title ~* '顯示卡|RTX|GTX|雙風扇|三風扇')
     THEN 2
@@ -17,18 +17,18 @@ UPDATE product_listings SET category_id = CASE
        AND raw_title !~ '筆電|筆記型|電競筆電|遊戲主機|電競主機|桌上型|整機|套裝|DIY機|電腦主機|工作站|電競電腦|電腦|MacBook|Mac |iPad|平板|\d+\.?\d*吋|\d{3,4}(H|HK|HQ|HX|HS)[/\s,]|PC($|[^A-Za-z0-9])|機殼|U高|CPU高|空冷|散熱器|AGENT|量子|ROG\s*GR|Infinite|Vivobook|Zenbook|ExpertBook|Chromebook|ROG\s*Flow|Predator|Helios|Nitro|Legion|Strix\s*G\s|TUF\s*Gaming\s*[AF]\d|MSI\s*Edge|發光線|Core\s*\d{3}|AIO|AM\d{3}'
        AND (raw_title !~ '風扇|支架|支撐架|連接線|傳輸線|線材|延長線|發光線|水冷|散熱' OR raw_title ~* 'Ryzen|Core\s*(Ultra\s*)?i?[3579]|處理器')
     THEN 1
-  -- 主機板(3)：晶片組＋主機板型號（排除電源 EB650、整機/筆電）
-  WHEN raw_title ~* '主機板|B650|X670|Z790|B760|H610|X870|B850|Z890'
-       AND raw_title !~ '筆電|筆記型|電競筆電|遊戲主機|電競主機|桌上型|整機|套裝|DIY機|電腦主機|工作站|電競電腦|電腦|MacBook|Mac |iPad|平板|支撐架|支架|連接線|傳輸線|線材|延長線|EB\d{3}|電源'
+  -- 主機板(3)：晶片組＋主機板型號（排除電源供應器 EB650、整機/筆電；注意「相電源」是主機板供電規格，不排除）
+  WHEN raw_title ~* '主機板|B650|X670|Z790|B760|H610|X870|B850|Z890|B860|H810|A620|B550|X570|Z690|H670|B450'
+       AND raw_title !~ '筆電|筆記型|電競筆電|遊戲主機|電競主機|桌上型|整機|套裝|DIY機|電腦主機|工作站|電競電腦|電腦|MacBook|Mac |iPad|平板|支撐架|支架|連接線|傳輸線|線材|延長線|EB\d{3}|電源供應器|電源器'
     THEN 3
-  -- 記憶體(4)：DDR4/DDR5（排除整機/筆電/配件）
+  -- 記憶體(4)：DDR4/DDR5 記憶體模組（排除主機板/整機/筆電/配件/掌機/NAS/螢幕/桌機/AIO）
   WHEN raw_title ~* 'DDR[45]|記憶體'
-       AND raw_title !~ '筆電|筆記型|電競筆電|遊戲主機|電競主機|桌上型|整機|套裝|DIY機|電腦主機|工作站|電競電腦|電腦|MacBook|Mac |iPad|平板|支撐架|支架|連接線|傳輸線|線材|延長線'
+       AND raw_title !~ '筆電|筆記型|電競筆電|遊戲主機|電競主機|桌上型|整機|套裝|DIY機|電腦主機|工作站|電競電腦|電腦|MacBook|Mac |iPad|平板|支撐架|支架|連接線|傳輸線|線材|延長線|主機板|晶片組|WIFI|M-ATX|ATX|ITX|相電源|DIMM|掌機|Ally|NAS|FLASHSTOR|螢幕|顯示器|時脈|EliteDesk|ProDesk|OptiPlex|ThinkCentre|ThinkStation|Tower|AIO|準系統|NUC|BNUC|Mini\s*PC|\d+\.?\d*吋|\d+型|R[3579]\s*\d{4}G|Pentium|Celeron|AP\d{3}|AM\d{3}[A-Z]|MSI\s*PRO\s*AP|MSI\s*Modern'
     THEN 4
-  -- 固態硬碟(5)：SSD/NVMe/M.2＋容量（排除散熱片/外接盒/轉接卡/整機/筆電）
+  -- 固態硬碟(5)：SSD/NVMe/M.2＋容量（排除散熱片/外接盒/轉接卡/整機/筆電/NAS/含CPU型號的整機）
   WHEN raw_title ~* 'SSD|NVMe|M\.2|固態'
        AND raw_title ~* '\d+\s*(TB|GB|G|T)'
-       AND raw_title !~ '筆電|筆記型|電競筆電|遊戲主機|電競主機|桌上型|整機|套裝|DIY機|電腦主機|工作站|電競電腦|電腦|MacBook|Mac |iPad|平板|支撐架|支架|連接線|傳輸線|線材|延長線|外接盒|擴充卡|PCIe\s*擴充|PCI-E'
+       AND raw_title !~ '筆電|筆記型|電競筆電|遊戲主機|電競主機|桌上型|整機|套裝|DIY機|電腦主機|工作站|電競電腦|電腦|MacBook|Mac |iPad|平板|支撐架|支架|連接線|傳輸線|線材|延長線|外接盒|擴充卡|PCIe\s*擴充|PCI-E|FLASHSTOR|NAS|群暉|Synology|QNAP|R[3579]\s*\d{4}G|Pentium|Celeron|\d+型'
     THEN 5
   -- 電源(6)：電源型號＋額定功率（排除電源線/傳輸線/整機）
   WHEN raw_title ~* '電源|PSU|\d{3,4}W|80\s*PLUS'
