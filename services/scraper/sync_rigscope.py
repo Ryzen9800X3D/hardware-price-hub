@@ -181,10 +181,13 @@ def main():
         for r in rows:
             day = r.scraped_at.astimezone(TW).date()
             run_id = f"mig_{r.merchant}_{r.cat}_{day.isoformat()}"
-            runs.setdefault(run_id, {"merchant": r.merchant, "cat": r.cat, "day": day, "n": set()})
+            runs.setdefault(run_id, {"merchant": r.merchant, "cat": r.cat, "day": day, "n": set(), "max_scraped": r.scraped_at})
             runs[run_id]["n"].add(r.id)
+            if r.scraped_at > runs[run_id]["max_scraped"]:
+                runs[run_id]["max_scraped"] = r.scraped_at
         for run_id, info in runs.items():
-            captured = datetime.combine(info["day"], time(12, 0), tzinfo=TW)
+            # 用實際 max scraped_at 而非重建中午時間，避免 timezone 偏移導致 captured_at 在未來
+            captured = info["max_scraped"].astimezone(TW)
             conn.execute(text("""INSERT INTO rigscope.import_runs
                 (run_id,merchant_code,category_code,captured_at,state,row_count,prior_count,fields_ok,parser_version,snapshot_ref,reviewed_by)
                 VALUES (:rid,:m,:c,:cap,'approved',:n,NULL,TRUE,'mig-1','legacy-migration','migration')"""),
