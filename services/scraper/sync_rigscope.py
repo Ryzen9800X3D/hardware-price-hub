@@ -41,8 +41,14 @@ def parse_specs(cat, title):
     if cat == "gpu":
         m = re.search(r"(RTX|GTX)\s?\d{3,4}\s?(Ti|SUPER)?", t, re.I)
         specs["chip"] = ("text", (m.group(0).upper().replace("SUPER", "Super") if m else "未標註"))
-        m = re.search(r"(\d+)\s*GB", t, re.I) or re.search(r"O(\d)G", t)
-        specs["vram_gb"] = ("int", int(m.group(1)) if m else 8)
+        # VRAM：只抓「顯示卡標題」的容量，排除筆電/整機的 RAM（如 64GB DDR5）
+        # 優先抓 "O\d+G" 格式（如 O16G、O32G），再抓 "(\d+)G"（如 32G），最後才抓 "(\d+)\s*GB"
+        m = re.search(r"O(\d+)G", t, re.I)
+        if not m:
+            m = re.search(r"(\d+)G(?![Bb])", t)  # 32G 但不是 32GB（避免抓 RAM）
+        if not m:
+            m = re.search(r"(\d+)\s*GB(?!\s*DDR)", t, re.I)  # XXGB 但後面不是 DDR
+        specs["vram_gb"] = ("int", int(m.group(1)) if m else None)  # 無預設值，留 None
         m = re.search(r"([二三四雙三])風扇|(\d)\s*風扇", t)
         fans = {"二": 2, "三": 3, "四": 4}.get(m.group(1)) if m and m.group(1) else (int(m.group(2)) if m else None)
         if fans:
