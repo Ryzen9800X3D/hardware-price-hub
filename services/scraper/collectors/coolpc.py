@@ -4,7 +4,6 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import httpx
 import re
 import time
-import chardet
 from config import USER_AGENT, RETRY_TIMES, RETRY_BACKOFF
 from db import upsert_listing, insert_price_snapshot
 
@@ -74,6 +73,16 @@ def parse_options(html):
         products.append({"title": title, "sku": sku, "price": price, "markers": markers})
     return products
 
+def detect_price_type(title):
+    """從品名偵測價格條件：限搭機/限組裝→system、任搭/合購→bundle、會員限定→member。"""
+    if re.search(r"限搭機|限組裝|裝機價|組裝價|整機價", title):
+        return "system"
+    if re.search(r"任搭|合購|加購|買就送|買一送", title):
+        return "bundle"
+    if re.search(r"會員限定|會員價", title):
+        return "member"
+    return "single"
+
 def collect(category=None):
     """抓取原價屋估價單，可選只存特定品類"""
     count = 0
@@ -93,9 +102,10 @@ def collect(category=None):
         if category and cat != category:
             continue
         promo = ','.join(p["markers"]) if p["markers"] else None
+        ptype = detect_price_type(p["title"])
         lid = upsert_listing("coolpc", p["title"], p["sku"], "", canonical_id=None, confidence=0.0, status="pending")
         if lid:
-            insert_price_snapshot(lid, p["price"], "single", True, promo)
+            insert_price_snapshot(lid, p["price"], ptype, True, promo)
             count += 1
 
     print(f"[coolpc] {category or 'all'}: {count} listings saved")

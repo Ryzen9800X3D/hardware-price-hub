@@ -1,6 +1,6 @@
 """rigscope schema → 靜態 JSON 匯出（給 GitHub Pages / 本機 web 用）"""
 import sys, os, json
-from datetime import date, timedelta
+from datetime import date, datetime, timezone, timedelta
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from sqlalchemy import text
 from db import engine
@@ -65,10 +65,17 @@ def export():
             "trend": trend.get(r.product_id, {"a": [], "b": []}),
         })
 
+    tw = timezone(timedelta(hours=8))
+    payload = {
+        "updatedAt": datetime.now(tw).isoformat(timespec="minutes"),
+        "count": len(data),
+        "products": data,
+    }
+
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, "w", encoding="utf-8") as f:
-        json.dump(data, f, ensure_ascii=False)
-    print(f"[export] {len(data)} products → {OUT}")
+        json.dump(payload, f, ensure_ascii=False)
+    print(f"[export] {len(data)} products → {OUT} (updatedAt={payload['updatedAt']})")
 
 if __name__ == "__main__":
     export()

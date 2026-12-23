@@ -11,7 +11,7 @@ API_BASE = "https://gateway.sinya.com.tw"
 
 # 品類搜尋關鍵字（gateway API 用 keyword 搜尋）
 CATEGORY_KEYWORDS = {
-    "gpu": ["RTX", "GTX", "RX 7", "RX 9", "Arc A"],
+    "gpu": ["RTX", "GTX", "RX 7", "RX 9", "RX7", "RX9", "Radeon", "顯示卡", "顯卡", "Arc A"],
     "cpu": ["Ryzen", "Core i5", "Core i7", "Core i9", "Core Ultra"],
     "mb": ["主機板", "B850", "X870", "Z890", "B860"],
     "ram": ["DDR5", "DDR4"],
@@ -20,6 +20,16 @@ CATEGORY_KEYWORDS = {
     "case": ["機殼"],
     "cooler": ["水冷", "空冷", "散熱器"],
 }
+
+def detect_price_type(title):
+    """從品名偵測價格條件。"""
+    if re.search(r"限搭機|限組裝|裝機價|組裝價|整機價", title):
+        return "system"
+    if re.search(r"任搭|合購|加購|買就送|買一送", title):
+        return "bundle"
+    if re.search(r"會員限定|會員價", title):
+        return "member"
+    return "single"
 
 def strip_html(text):
     """去掉 HTML 標籤"""
@@ -47,8 +57,11 @@ def collect(category=None):
     seen_skus = set()
 
     with httpx.Client(headers={"User-Agent": USER_AGENT}, verify=False) as client:
-        keywords = CATEGORY_KEYWORDS.get(category, ["RTX", "Ryzen", "DDR5", "SSD"]) if category else \
-                   ["RTX", "Ryzen", "Core i", "DDR5", "SSD", "機殼", "電源", "水冷"]
+        # category=None 時用所有品類關鍵字的聯集
+        if category:
+            keywords = CATEGORY_KEYWORDS.get(category, ["RTX", "Ryzen", "DDR5", "SSD"])
+        else:
+            keywords = list({kw for kws in CATEGORY_KEYWORDS.values() for kw in kws})
 
         for kw in keywords:
             items = fetch_api(client, kw)
@@ -70,10 +83,11 @@ def collect(category=None):
                 url = f"https://www.sinya.com.tw/prod/{prod_id}"
                 promo = it.get("discount_text") or None
                 in_stock = stocks > 0 if isinstance(stocks, (int, float)) else True
+                ptype = detect_price_type(name)
 
                 lid = upsert_listing("sinya", name, sku, url, canonical_id=None, confidence=0.0, status="pending")
                 if lid:
-                    insert_price_snapshot(lid, int(price), "single", in_stock, promo)
+                    insert_price_snapshot(lid, int(price), ptype, in_stock, promo)
                     count += 1
 
             time.sleep(1.5)  # 禮貌間隔

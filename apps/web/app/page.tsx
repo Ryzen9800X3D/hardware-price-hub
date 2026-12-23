@@ -14,6 +14,11 @@ const CATS: Record<string, string> = {
   mb: "主機板", psu: "電源供應器", case: "機殼", cooler: "散熱器", other: "其他",
 };
 
+// 熱門搜尋 → 自動切換分類
+const SEARCH_CAT: Record<string, string> = {
+  "RTX 5070": "gpu", "RX 9070": "gpu", "9800X3D": "cpu", "DDR5": "ram",
+};
+
 const PATHS: Record<string, string> = {
   heart: "M12 21 3 12C-3 4 7 0 12 6c5-6 15-2 9 6Z",
   sun: "M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0",
@@ -184,10 +189,17 @@ export default function Home() {
   const [modal, setModal] = useState<{ t: string; id?: string } | null>(null);
   const [toast, setToast] = useState("");
 
+  const [updatedAt, setUpdatedAt] = useState("");
+
   useEffect(() => {
     fetch("data/products.json")
       .then((r) => r.json())
-      .then((d) => { setProducts(d); setLoading(false); })
+      .then((d) => {
+        const arr = Array.isArray(d) ? d : d.products || [];
+        setProducts(arr);
+        if (!Array.isArray(d) && d.updatedAt) setUpdatedAt(d.updatedAt);
+        setLoading(false);
+      })
       .catch(() => setLoading(false));
     try {
       setFav(JSON.parse(localStorage.getItem("rig.v1.fav") || "[]"));
@@ -206,9 +218,12 @@ export default function Home() {
     return () => clearTimeout(t);
   }, [toast]);
 
+  const [visibleCount, setVisibleCount] = useState(60);
+  useEffect(() => { setVisibleCount(60); }, [cat, query, brand, budget, stock, order]);
+
   const byId = useMemo(() => new Map(products.map((p) => [p.id, p])), [products]);
   const brands = useMemo(
-    () => Array.from(new Set(products.filter((p) => p.cat === cat).map((p) => p.brand))).sort(),
+    () => Array.from(new Set(products.filter((p) => cat === "all" || p.cat === cat).map((p) => p.brand))).sort(),
     [products, cat]
   );
 
@@ -216,8 +231,8 @@ export default function Home() {
     const qs = query.trim().split(/\s+/).filter(Boolean).map(norm);
     const bud = Number(budget);
     const list = products.filter((p) => {
-      // 有搜尋字時跨分類搜尋（修：顯卡頁搜 9800X3D 找不到的問題）
-      if (qs.length === 0 && p.cat !== cat) return false;
+      // 分類條件永遠生效（"all" = 全站搜尋）
+      if (cat !== "all" && p.cat !== cat) return false;
       if (qs.length) {
         const src = norm([p.brand, p.name, p.spec, CATS[p.cat]].join(" "));
         if (!qs.every((s) => src.includes(s))) return false;
@@ -229,6 +244,29 @@ export default function Home() {
       if (stock === "one" && !b) return false;
       return true;
     });
+    // 搜尋時精確符合排前面（query 為完整 token 而非子字串），再依價格排序
+    if (qs.length) {
+      const isExact = (p: Prod) => {
+        const src = norm([p.brand, p.name, p.spec].join(" "));
+        return qs.every((s) => {
+          const idx = src.indexOf(s);
+          if (idx === -1) return false;
+          const after = src.slice(idx + s.length);
+          return !/^[a-z0-9]/.test(after); // 後面不接英數字 → 完整型號
+        });
+      };
+      list.sort((x, y) => {
+        const ex = isExact(x) ? 0 : 1, ey = isExact(y) ? 0 : 1;
+        if (ex !== ey) return ex - ey;
+        const bx = bestOf(x), by = bestOf(y);
+        const nx = bx == null ? 1 : 0, ny = by == null ? 1 : 0;
+        if (nx !== ny) return nx - ny;
+        if (order === "low") return (bx as number) - (by as number);
+        if (order === "high") return (by as number) - (bx as number);
+        return 0;
+      });
+      return list;
+    }
     list.sort((x, y) => {
       const bx = bestOf(x), by = bestOf(y);
       const nx = bx == null ? 1 : 0, ny = by == null ? 1 : 0;
@@ -412,7 +450,7 @@ export default function Home() {
             <div className="quick">
               <span>熱門搜尋</span>
               {["RTX 5070", "RX 9070", "9800X3D", "DDR5"].map((h) => (
-                <button key={h} onClick={() => { setQuery(h); }}>{h}</button>
+                <button key={h} onClick={() => { setQuery(h); if (SEARCH_CAT[h]) setCat(SEARCH_CAT[h]); }}>{h}</button>
               ))}
             </div>
           </div>
@@ -420,6 +458,7 @@ export default function Home() {
 
         <div className="split bar">
           <div className="tabs" aria-label="零件分類">
+            <button className={cat === "all" ? "active" : ""} aria-pressed={cat === "all"} onClick={() => setCat("all")}>全站搜尋</button>
             {Object.keys(CATS).map((k) => (
               <button key={k} className={cat === k ? "active" : ""} aria-pressed={cat === k} onClick={() => setCat(k)}>
                 {["gpu", "cpu", "ram", "ssd"].includes(k) ? <Icon n={k} /> : null}{CATS[k]}
@@ -449,7 +488,7 @@ export default function Home() {
           <section className="panel">
             <div className="split head">
               <div className="flex">
-                <h2>{CATS[cat]}{mode === "rank" ? "排行" : "比價"}</h2>
+                <h2>{query.trim() ? `搜尋「${query.trim()}」` : (cat === "all" ? "全站比價" : CATS[cat] + (mode === "rank" ? "排行" : "比價"))}</h2>
                 <span className="muted" aria-live="polite">共 {rows.length} 款</span>
               </div>
               <button className="link" onClick={() => setModal({ t: "about" })}><Icon n="info" />比價規則</button>
@@ -469,28 +508,37 @@ export default function Home() {
                   <tr><td colSpan={5} className="empty">載入中…</td></tr>
                 ) : rows.length === 0 ? (
                   <tr><td colSpan={5} className="empty">沒有符合的商品<br /><button className="btn" onClick={() => { setQuery(""); setBrand(""); setBudget(""); setStock("all"); }}>清除搜尋與篩選</button></td></tr>
-                ) : rows.slice(0, 120).map((p, idx) => (
-                  <tr key={p.id}>
-                    <td>{productCell(p, idx)}</td>
-                    {mode === "rank" ? (
-                      <>
-                        <td className="money" data-label="單買最低價">{bestOf(p) != null ? money(bestOf(p)) : "缺貨"}</td>
-                        <td className="money" data-label="效能指數">—</td>
-                        <td className="tick win" data-label="每千元效能">—</td>
-                      </>
-                    ) : (
-                      <>
-                        <td className="money" data-label="原價屋">{quoteBtn(p, p.a)}</td>
-                        <td className="money" data-label="欣亞數位">{quoteBtn(p, p.b)}</td>
-                        <td className="tick" data-label="30 天走勢"><Spark series={seriesOf(p)} /></td>
-                      </>
+                ) : (
+                  <>
+                    {rows.slice(0, visibleCount).map((p, idx) => (
+                      <tr key={p.id}>
+                        <td>{productCell(p, idx)}</td>
+                        {mode === "rank" ? (
+                          <>
+                            <td className="money" data-label="單買最低價">{bestOf(p) != null ? money(bestOf(p)) : "缺貨"}</td>
+                            <td className="money" data-label="效能指數">—</td>
+                            <td className="tick win" data-label="每千元效能">—</td>
+                          </>
+                        ) : (
+                          <>
+                            <td className="money" data-label="原價屋">{quoteBtn(p, p.a)}</td>
+                            <td className="money" data-label="欣亞數位">{quoteBtn(p, p.b)}</td>
+                            <td className="tick" data-label="30 天走勢"><Spark series={seriesOf(p)} /></td>
+                          </>
+                        )}
+                        <td className="actions">
+                          <button className={"sq " + (compare.includes(p.id) ? "marked" : "")} title={compare.includes(p.id) ? "移出比較" : "加入比較"} onClick={() => toggleCompare(p.id)}><Icon n={compare.includes(p.id) ? "check" : "compare"} /></button>
+                          <button className={"sq " + (fav.includes(p.id) ? "heart" : "")} title={fav.includes(p.id) ? "取消收藏" : "加入收藏"} onClick={() => toggleFav(p.id)}><Icon n="heart" /></button>
+                        </td>
+                      </tr>
+                    ))}
+                    {rows.length > visibleCount && (
+                      <tr><td colSpan={5} style={{ textAlign: "center", padding: 20 }}>
+                        <button className="btn" onClick={() => setVisibleCount(v => v + 60)}>載入更多（還有 {rows.length - visibleCount} 筆）</button>
+                      </td></tr>
                     )}
-                    <td className="actions">
-                      <button className={"sq " + (compare.includes(p.id) ? "marked" : "")} title={compare.includes(p.id) ? "移出比較" : "加入比較"} onClick={() => toggleCompare(p.id)}><Icon n={compare.includes(p.id) ? "check" : "compare"} /></button>
-                      <button className={"sq " + (fav.includes(p.id) ? "heart" : "")} title={fav.includes(p.id) ? "取消收藏" : "加入收藏"} onClick={() => toggleFav(p.id)}><Icon n="heart" /></button>
-                    </td>
-                  </tr>
-                ))}
+                  </>
+                )}
               </tbody>
             </table>
           </section>
@@ -511,7 +559,7 @@ export default function Home() {
         </div>
 
         <footer className="split">
-          <span>RigScope ／ 資料來源：原價屋估價單、欣亞 gateway API<br />價格、庫存與走勢以通路結帳為準。</span>
+          <span>RigScope ／ 資料來源：原價屋估價單、欣亞 gateway API<br />價格、庫存與走勢以通路結帳為準。{updatedAt ? `｜最後更新 ${updatedAt.replace("T", " ").replace("+08:00", "")} (TW)` : ""}</span>
           <button className="link" onClick={() => setModal({ t: "about" })}>資料與評分說明</button>
         </footer>
       </main>
