@@ -11,11 +11,11 @@ UPDATE product_listings SET category_id = CASE
        AND raw_title !~ '筆電|筆記型|電競筆電|遊戲主機|電競主機|桌上型|整機|套裝|DIY機|電腦主機|工作站|電競電腦|電腦|MacBook|Mac |iPad|平板|\d+\.?\d*吋|\d{3,4}(H|HK|HQ|HX|HS)[/\s,]|PC($|[^A-Za-z0-9])|機殼|透側|透測|玻璃|U高|塔散|支架|支撐架|顯卡長|顯卡架|顯卡用|顯卡支撐|顯卡\d|直立|警報線|監視|延長線|AGENT|量子|ROG\s*GR|Infinite|Vivobook|Zenbook|ExpertBook|Chromebook|ROG\s*Flow|Predator|Helios|Nitro|Legion|Strix\s*G\s|TUF\s*Gaming\s*[AF]\d|MSI\s*Edge'
        AND (raw_title !~ '反向扇|風扇|連接線|傳輸線|線材|RPM|PWM' OR raw_title ~* '顯示卡|RTX|GTX|雙風扇|三風扇')
     THEN 2
-  -- 處理器(1)：Ryzen/Core(含新命名 Core 7/Ultra)/CPU/處理器
-  -- 排除：發光線/水冷型號(Core 360)/AIO/筆電/整機/配件
-  WHEN raw_title ~* 'Ryzen\s*\d|Core\s*(Ultra\s*)?i?[3579]|CPU|處理器'
-       AND raw_title !~ '筆電|筆記型|電競筆電|遊戲主機|電競主機|桌上型|整機|套裝|DIY機|電腦主機|工作站|電競電腦|電腦|MacBook|Mac |iPad|平板|\d+\.?\d*吋|\d{3,4}(H|HK|HQ|HX|HS)[/\s,]|PC($|[^A-Za-z0-9])|機殼|U高|CPU高|空冷|散熱器|AGENT|量子|ROG\s*GR|Infinite|Vivobook|Zenbook|ExpertBook|Chromebook|ROG\s*Flow|Predator|Helios|Nitro|Legion|Strix\s*G\s|TUF\s*Gaming\s*[AF]\d|MSI\s*Edge|發光線|Core\s*\d{3}|AIO|AM\d{3}'
-       AND (raw_title !~ '風扇|支架|支撐架|連接線|傳輸線|線材|延長線|發光線|水冷|散熱' OR raw_title ~* 'Ryzen|Core\s*(Ultra\s*)?i?[3579]|處理器')
+  -- 處理器(1)：Ryzen 3/5/7/9＋型號、Core i3/5/7/9＋型號、Core Ultra 3/5/7/9＋型號、處理器
+  -- 排除：散熱器(CORE 360)/發光線/AIO/筆電/整機/配件
+  WHEN raw_title ~* 'Ryzen\s*[3579]\s*\d{4}|Core\s*i[3579][\s\-]?\d{4,5}|Core\s*Ultra\s*[3579]\s*\d{3}|處理器'
+       AND raw_title !~ '筆電|筆記型|電競筆電|遊戲主機|電競主機|桌上型|整機|套裝|DIY機|電腦主機|工作站|電競電腦|電腦|MacBook|Mac |iPad|平板|\d+\.?\d*吋|\d{3,4}(H|HK|HQ|HX|HS)[/\s,]|PC($|[^A-Za-z0-9])|機殼|U高|CPU高|空冷|散熱器|AGENT|量子|ROG\s*GR|Infinite|Vivobook|Zenbook|ExpertBook|Chromebook|ROG\s*Flow|Predator|Helios|Nitro|Legion|Strix\s*G\s|TUF\s*Gaming\s*[AF]\d|MSI\s*Edge|發光線|AIO|AM\d{3}'
+       AND (raw_title !~ '風扇|支架|支撐架|連接線|傳輸線|線材|延長線|發光線|水冷|散熱|導管|塔散|Cooler' OR raw_title ~* 'Ryzen\s*[3579]|Core\s*i[3579]|Core\s*Ultra|處理器')
     THEN 1
   -- 主機板(3)：晶片組＋主機板型號（排除電源供應器 EB650、整機/筆電；注意「相電源」是主機板供電規格，不排除）
   WHEN raw_title ~* '主機板|B650|X670|Z790|B760|H610|X870|B850|Z890|B860|H810|A620|B550|X570|Z690|H670|B450'
