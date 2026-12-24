@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { perfIndex, cpValue } from "../lib/bench";
 
 type Pt = [string, number];
 type Prod = {
@@ -49,6 +50,8 @@ function Icon({ n }: { n: string }) {
 
 const money = (n: number | null) => (n == null ? "缺貨" : "NT$" + n.toLocaleString("en-US"));
 const bestOf = (p: Prod) => (p.a == null ? p.b : p.b == null ? p.a : Math.min(p.a, p.b));
+const scoreOf = (p: Prod) => perfIndex(p.cat, p.name);
+const cpOf = (p: Prod) => cpValue(scoreOf(p), bestOf(p));
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9\u4e00-\u9fff]/g, "");
 
 const HUES = ["#323e55", "#626c82", "#243147", "#48566b", "#202b38"];
@@ -278,6 +281,23 @@ export default function Home() {
     return list;
   }, [products, cat, query, brand, budget, stock, order]);
 
+  // CP 值排行：全站有評測指數且可單買的商品，依每千元效能降序取前 10 名
+  const cpRank = useMemo(
+    () =>
+      products
+        .map((p) => ({ p, cp: cpOf(p) }))
+        .filter((x): x is { p: Prod; cp: number } => x.cp != null)
+        .sort((a, b) => b.cp - a.cp)
+        .slice(0, 10),
+    [products]
+  );
+
+  // 排行模式下表格依每千元效能降序（無指數排最後）
+  const displayRows = useMemo(() => {
+    if (mode !== "rank") return rows;
+    return [...rows].sort((a, b) => (cpOf(b) ?? -1) - (cpOf(a) ?? -1));
+  }, [rows, mode]);
+
   const setCat = (k: string) => { setCatState(k); setCompare([]); setBrand(""); };
   const toggleFav = (id: string) => setFav((f) => (f.includes(id) ? f.filter((i) => i !== id) : f.concat(id)));
   const toggleCompare = (id: string) => {
@@ -377,6 +397,15 @@ export default function Home() {
         .side h3 svg{color:var(--blue)}
         .note{border-top:1px solid var(--border);padding-top:13px;font-size:12px;color:var(--sub)}
         .callout{margin-top:12px;padding:14px;border-radius:10px;background:var(--tint);color:var(--blue);font-size:14px;line-height:1.7}
+        .ranklist{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:6px}
+        .rankitem{display:flex;align-items:center;gap:10px;width:100%;padding:9px 10px;border:1px solid var(--border);border-radius:10px;background:var(--soft);cursor:pointer;text-align:left;font:inherit;color:inherit}
+        .rankitem:hover{border-color:var(--blue)}
+        .rankno{flex:none;width:24px;height:24px;border-radius:50%;background:var(--fade);color:var(--sub);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700}
+        .rankno.first{background:var(--blue);color:#fff}
+        .rankname{flex:1;min-width:0;display:grid;gap:2px}
+        .rankname strong{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+        .rankname small{font-size:11px;color:var(--sub)}
+        .rankcp{flex:none;font-size:15px;color:var(--ok)}
         .empty{padding:50px 18px;text-align:center;color:var(--sub)}
         .empty button{margin-top:15px}
         footer{color:var(--sub);font-size:12px;line-height:1.8;padding:24px 0 100px}
@@ -510,14 +539,14 @@ export default function Home() {
                   <tr><td colSpan={5} className="empty">沒有符合的商品<br /><button className="btn" onClick={() => { setQuery(""); setBrand(""); setBudget(""); setStock("all"); }}>清除搜尋與篩選</button></td></tr>
                 ) : (
                   <>
-                    {rows.slice(0, visibleCount).map((p, idx) => (
+                    {displayRows.slice(0, visibleCount).map((p, idx) => (
                       <tr key={p.id}>
                         <td>{productCell(p, idx)}</td>
                         {mode === "rank" ? (
                           <>
                             <td className="money" data-label="單買最低價">{bestOf(p) != null ? money(bestOf(p)) : "缺貨"}</td>
-                            <td className="money" data-label="效能指數">—</td>
-                            <td className="tick win" data-label="每千元效能">—</td>
+                            <td className="money" data-label="效能指數">{scoreOf(p) != null ? scoreOf(p)!.toLocaleString("en-US") : "—"}</td>
+                            <td className="tick win" data-label="每千元效能">{cpOf(p) != null ? cpOf(p) : "—"}</td>
                           </>
                         ) : (
                           <>
@@ -532,9 +561,9 @@ export default function Home() {
                         </td>
                       </tr>
                     ))}
-                    {rows.length > visibleCount && (
+                    {displayRows.length > visibleCount && (
                       <tr><td colSpan={5} style={{ textAlign: "center", padding: 20 }}>
-                        <button className="btn" onClick={() => setVisibleCount(v => v + 60)}>載入更多（還有 {rows.length - visibleCount} 筆）</button>
+                        <button className="btn" onClick={() => setVisibleCount(v => v + 60)}>載入更多（還有 {displayRows.length - visibleCount} 筆）</button>
                       </td></tr>
                     )}
                   </>
@@ -546,8 +575,24 @@ export default function Home() {
           <aside>
             <section className="panel side">
               <h3><Icon n="trophy" />CP 值排行</h3>
-              <div className="callout">評測指數建置中。<br />接入國外評測資料庫後，這裡會顯示每千元效能排行。</div>
-              <div className="note">每 NT$1,000 可買到的效能分數，越高越好。</div>
+              {loading ? (
+                <div className="callout">載入中…</div>
+              ) : cpRank.length === 0 ? (
+                <div className="callout">尚無具評測指數的商品。</div>
+              ) : (
+                <ol className="ranklist">
+                  {cpRank.map(({ p, cp }, i) => (
+                    <li key={p.id}>
+                      <button className="rankitem" onClick={() => setModal({ t: "detail", id: p.id })}>
+                        <span className={"rankno" + (i === 0 ? " first" : "")}>{i + 1}</span>
+                        <span className="rankname"><strong>{p.brand} {p.name}</strong><small>{CATS[p.cat]}｜最低 {money(bestOf(p))}</small></span>
+                        <b className="rankcp">{cp}</b>
+                      </button>
+                    </li>
+                  ))}
+                </ol>
+              )}
+              <div className="note">每 NT$1,000 可買到的效能分數，越高越好。指數來自公開評測數據（3DMark／Cinebench）。</div>
             </section>
             <section className="panel side">
               <h3><Icon n="up" />裝機清單</h3>
@@ -664,7 +709,7 @@ export default function Home() {
                   <h3>最低價</h3>
                   <p>只比較原價屋與欣亞的單買現貨含稅價，任搭或缺貨不納入。走勢為每日最低價紀錄。</p>
                   <h3>效能與 CP 值</h3>
-                  <p>評測指數接入國外評測資料後啟用；每千元效能等於效能指數乘 1,000 再除以最低價。</p>
+                  <p>顯示卡／處理器依公開評測數據換算評測指數（GPU＝3DMark Time Spy 圖形分、CPU＝Cinebench R23 多核心分）；每千元效能＝效能指數 × 1,000 ÷ 單買最低價。無對應型號者顯示「—」。</p>
                   <h3>資料來源</h3>
                   <p>原價屋估價單、欣亞 gateway API，每 6 小時更新。</p>
                 </>
