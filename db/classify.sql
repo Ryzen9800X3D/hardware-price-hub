@@ -33,9 +33,9 @@ UPDATE product_listings SET category_id = CASE
        AND raw_title !~ 'USB.?\d+G'
        AND raw_title !~ '筆電|筆記型|電競筆電|遊戲主機|電競主機|桌上型|整機|套裝|DIY機|電腦主機|工作站|電競電腦|電腦|MacBook|Mac |iPad|平板|支撐架|支架|連接線|傳輸線|線材|延長線|外接盒|擴充卡|PCIe\s*擴充|PCI-E|FLASHSTOR|NAS|群暉|Synology|QNAP|R[3579]\s*\d{4}G|Pentium|Celeron|\d+型|對烤|雙規|欣亞PC|酷！PC|曜界|破界|麥拉倫|燈效|FROZN|導管|雙塔|水冷|鍵盤|機殼|電供|促銷|Windo|Windows|RTX|GTX|Radeon|RX\s?\d{3,4}|加購|限購'
     THEN 5
-  -- 電源(6)：電源型號＋額定功率（排除電源線/傳輸線/整機/UPS/組合包/散熱器TDP/欣亞PC整機/機殼/螢幕/充電器）
+  -- 電源(6)：電源型號＋額定功率（排除電源線/傳輸線/整機/UPS/組合包/散熱器TDP/欣亞PC整機/機殼/螢幕/充電器/風扇）
   WHEN raw_title ~* '電源|PSU|\d{3,4}W|80\s*PLUS'
-       AND raw_title !~ '電源線|電源轉接|延長線|線材|支撐架|支架|筆電|筆記型|電競筆電|遊戲主機|電競主機|桌上型|整機|套裝|電腦主機|工作站|電競電腦|MacBook|Mac |iPad|平板|傳輸線|Type-C|USB|HP\s*Pro|Pro\s*SFF|C5\s*\d{3}H|C9\s*\d{3}H|WIN11|Win11|VA|在線互動式|AVR|促銷|機殼|鍵盤|電供|TDP|導管|散熱器|水冷|FROZN|AG\d{3}|欣亞PC|酷！PC|曜界|破界|麥拉倫|RTX|GTX|Radeon|RX\s?\d{3,4}|SSD|DDR[45]|側置電源|三面|曲面玻璃|\d+吋|IPS|喇叭|HDR|GaN|充電器|無線充電|現省|透側|背插|玻璃'
+       AND raw_title !~ '電源線|電源轉接|延長線|線材|支撐架|支架|筆電|筆記型|電競筆電|遊戲主機|電競主機|桌上型|整機|套裝|電腦主機|工作站|電競電腦|MacBook|Mac |iPad|平板|傳輸線|Type-C|USB|HP\s*Pro|Pro\s*SFF|C5\s*\d{3}H|C9\s*\d{3}H|WIN11|Win11|VA|在線互動式|AVR|促銷|機殼|鍵盤|電供|TDP|導管|散熱器|水冷|FROZN|AG\d{3}|欣亞PC|酷！PC|曜界|破界|麥拉倫|RTX|GTX|Radeon|RX\s?\d{3,4}|SSD|DDR[45]|側置電源|三面|曲面玻璃|\d+吋|IPS|喇叭|HDR|GaN|充電器|無線充電|現省|透側|背插|玻璃|風扇|NF-A|A-Cool|12cm|蒼龍|450W電源'
     THEN 6
   -- 機殼(7)：機殼型號（排除配件/模組/整機/筆電/電源/水冷/組合包）
   WHEN raw_title ~* '機殼|CH\d+'
