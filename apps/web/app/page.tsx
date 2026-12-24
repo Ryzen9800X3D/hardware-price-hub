@@ -296,7 +296,7 @@ export default function Home() {
       return 0;
     });
     return list;
-  }, [products, cat, query, brand, budget, stock, order]);
+  }, [products, cat, sub, query, brand, budget, stock, order]);
 
   // CP 值排行：全站有評測指數且可單買的商品，依每千元效能降序取前 10 名
   const cpRank = useMemo(
