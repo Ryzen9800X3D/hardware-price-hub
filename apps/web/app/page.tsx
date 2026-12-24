@@ -5,14 +5,28 @@ import { perfIndex, cpValue } from "../lib/bench";
 
 type Pt = [string, number];
 type Prod = {
-  id: string; cat: string; brand: string; name: string; spec: string;
+  id: string; cat: string; sub?: string; brand: string; name: string; spec: string;
   a: number | null; b: number | null; promo: number | null;
   trend: { a: Pt[]; b: Pt[] };
 };
 
 const CATS: Record<string, string> = {
   gpu: "顯示卡", cpu: "處理器", ram: "記憶體", ssd: "固態硬碟",
-  mb: "主機板", psu: "電源供應器", case: "機殼", cooler: "散熱器", other: "其他",
+  mb: "主機板", psu: "電源供應器", case: "機殼", cooler: "散熱器",
+  desktop: "套裝機", other: "其他",
+};
+
+// 子分類（大分類 → 子分類列表）
+const SUBCATS: Record<string, { key: string; label: string }[]> = {
+  gpu: [{ key: "nvidia", label: "NVIDIA" }, { key: "amd", label: "AMD" }, { key: "intel", label: "Intel Arc" }, { key: "pro", label: "專業繪圖卡" }],
+  cpu: [{ key: "amd-ryzen", label: "AMD Ryzen" }, { key: "intel-core", label: "Intel Core" }, { key: "intel-ultra", label: "Core Ultra" }, { key: "xeon", label: "Xeon" }],
+  mb: [{ key: "am5", label: "AMD AM5" }, { key: "am4", label: "AMD AM4" }, { key: "lga1851", label: "LGA1851" }, { key: "lga1700", label: "LGA1700" }],
+  ram: [{ key: "ddr4", label: "DDR4" }, { key: "ddr5", label: "DDR5" }, { key: "sodimm", label: "SO-DIMM" }],
+  ssd: [{ key: "nvme-gen4", label: "NVMe Gen4" }, { key: "nvme-gen5", label: "NVMe Gen5" }, { key: "sata", label: "SATA" }, { key: "external", label: "外接" }],
+  psu: [{ key: "atx", label: "ATX" }, { key: "sfx", label: "SFX" }, { key: "sfxl", label: "SFX-L" }],
+  case: [{ key: "atx", label: "ATX" }, { key: "matx", label: "M-ATX" }, { key: "itx", label: "ITX" }, { key: "full-tower", label: "全塔" }],
+  cooler: [{ key: "air", label: "塔散／空冷" }, { key: "aio", label: "一體式水冷" }, { key: "fan", label: "機殼風扇" }],
+  desktop: [{ key: "brand", label: "品牌桌機" }, { key: "diy", label: "DIY 套裝" }, { key: "mini", label: "Mini PC" }, { key: "aio", label: "AIO 主機" }],
 };
 
 // 熱門搜尋 → 自動切換分類
@@ -178,6 +192,7 @@ export default function Home() {
   const [products, setProducts] = useState<Prod[]>([]);
   const [loading, setLoading] = useState(true);
   const [cat, setCatState] = useState("gpu");
+  const [sub, setSub] = useState("");
   const [query, setQuery] = useState("");
   const [order, setOrder] = useState("pop");
   const [brand, setBrand] = useState("");
@@ -222,7 +237,7 @@ export default function Home() {
   }, [toast]);
 
   const [visibleCount, setVisibleCount] = useState(60);
-  useEffect(() => { setVisibleCount(60); }, [cat, query, brand, budget, stock, order]);
+  useEffect(() => { setVisibleCount(60); }, [cat, sub, query, brand, budget, stock, order]);
 
   const byId = useMemo(() => new Map(products.map((p) => [p.id, p])), [products]);
   const brands = useMemo(
@@ -236,6 +251,8 @@ export default function Home() {
     const list = products.filter((p) => {
       // 分類條件永遠生效（"all" = 全站搜尋）
       if (cat !== "all" && p.cat !== cat) return false;
+      // 子分類条件（有選才篩）
+      if (sub && p.sub !== sub) return false;
       if (qs.length) {
         const src = norm([p.brand, p.name, p.spec, CATS[p.cat]].join(" "));
         if (!qs.every((s) => src.includes(s))) return false;
@@ -298,7 +315,7 @@ export default function Home() {
     return [...rows].sort((a, b) => (cpOf(b) ?? -1) - (cpOf(a) ?? -1));
   }, [rows, mode]);
 
-  const setCat = (k: string) => { setCatState(k); setCompare([]); setBrand(""); };
+  const setCat = (k: string) => { setCatState(k); setSub(""); setCompare([]); setBrand(""); };
   const toggleFav = (id: string) => setFav((f) => (f.includes(id) ? f.filter((i) => i !== id) : f.concat(id)));
   const toggleCompare = (id: string) => {
     setCompare((c) => {
@@ -371,6 +388,10 @@ export default function Home() {
         .quick button{font-weight:400;color:#e3edff}.quick button:hover{text-decoration:underline}
         .tabs{gap:8px;flex-wrap:wrap}.tabs button{padding:9px 16px;white-space:nowrap;background:var(--card);border:1px solid var(--border);border-radius:10px;color:var(--sub)}
         .tabs button:hover{color:var(--blue)}.tabs button.active{background:var(--tint);color:var(--blue);border-color:var(--blue)}
+        .subtabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 0;padding:0 2px}
+        .subchip{padding:5px 12px;font-size:13px;border:1px solid var(--border);border-radius:16px;background:var(--card);color:var(--sub);cursor:pointer}
+        .subchip:hover{color:var(--blue);border-color:var(--blue)}
+        .subchip.active{background:var(--blue);color:#fff;border-color:var(--blue)}
         .bar{margin-bottom:18px;flex-wrap:wrap}.controls{gap:8px;flex-wrap:wrap}select{font-size:14px;font-weight:500;max-width:100%}
         .grid{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:20px;align-items:start}
         .panel{background:var(--card);border:1px solid var(--border);border-radius:16px;overflow:hidden;box-shadow:var(--shadow)}
@@ -503,6 +524,16 @@ export default function Home() {
             </select>
           </div>
         </div>
+
+        {/* 子分類 chips（有子分類的分類才顯示） */}
+        {cat !== "all" && SUBCATS[cat] && (
+          <div className="subtabs" aria-label="子分類">
+            <button className={"subchip" + (sub === "" ? " active" : "")} onClick={() => setSub("")}>全部</button>
+            {SUBCATS[cat].map((s) => (
+              <button key={s.key} className={"subchip" + (sub === s.key ? " active" : "")} onClick={() => setSub(s.key)}>{s.label}</button>
+            ))}
+          </div>
+        )}
 
         {filtersOpen && (
           <section className="panel" id="filters">

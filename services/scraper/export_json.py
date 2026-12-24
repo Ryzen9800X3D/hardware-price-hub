@@ -17,7 +17,7 @@ else:
 def export():
     with engine.connect() as conn:
         prods = conn.execute(text("""
-            SELECT p.product_id, p.category_code, b.display_name AS brand,
+            SELECT p.product_id, p.category_code, p.subtype, b.display_name AS brand,
                    p.model_name AS name, p.spec_label AS spec,
                    pb.coolpc_ntd, pb.sinya_ntd
             FROM rigscope.v_price_board pb
@@ -56,6 +56,7 @@ def export():
         data.append({
             "id": r.product_id,
             "cat": r.category_code,
+            "sub": r.subtype,
             "brand": r.brand,
             "name": r.name,
             "spec": r.spec,
