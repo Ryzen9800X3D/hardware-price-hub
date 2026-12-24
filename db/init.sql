@@ -3,8 +3,9 @@
 
 CREATE TABLE IF NOT EXISTS categories (
     id SERIAL PRIMARY KEY,
-    slug VARCHAR(50) UNIQUE NOT NULL,  -- cpu, gpu, mb, ram, ssd, psu, case, cooler
-    name VARCHAR(100) NOT NULL
+    slug VARCHAR(50) UNIQUE NOT NULL,  -- cpu, gpu, mb, ram, ssd, psu, case, cooler, desktop
+    name VARCHAR(100) NOT NULL,
+    parent_id INT REFERENCES categories(id)  -- 子分類指向大分類
 );
 
 CREATE TABLE IF NOT EXISTS merchants (
@@ -105,7 +106,45 @@ INSERT INTO categories (slug, name) VALUES
     ('ssd', '固態硬碟'),
     ('psu', '電源供應器'),
     ('case', '機殼'),
-    ('cooler', '散熱器')
+    ('cooler', '散熱器'),
+    ('desktop', '套裝機')
+ON CONFLICT (slug) DO NOTHING;
+
+-- 子分類（parent_id 指向大分類）
+INSERT INTO categories (slug, name, parent_id) VALUES
+  ('gpu/nvidia', 'NVIDIA', (SELECT id FROM categories WHERE slug='gpu')),
+  ('gpu/amd', 'AMD', (SELECT id FROM categories WHERE slug='gpu')),
+  ('gpu/intel', 'Intel Arc', (SELECT id FROM categories WHERE slug='gpu')),
+  ('gpu/pro', '專業繪圖卡', (SELECT id FROM categories WHERE slug='gpu')),
+  ('cpu/amd-ryzen', 'AMD Ryzen', (SELECT id FROM categories WHERE slug='cpu')),
+  ('cpu/intel-core', 'Intel Core', (SELECT id FROM categories WHERE slug='cpu')),
+  ('cpu/intel-ultra', 'Intel Core Ultra', (SELECT id FROM categories WHERE slug='cpu')),
+  ('cpu/xeon', 'Xeon', (SELECT id FROM categories WHERE slug='cpu')),
+  ('mb/am5', 'AMD AM5', (SELECT id FROM categories WHERE slug='mb')),
+  ('mb/am4', 'AMD AM4', (SELECT id FROM categories WHERE slug='mb')),
+  ('mb/lga1851', 'Intel LGA1851', (SELECT id FROM categories WHERE slug='mb')),
+  ('mb/lga1700', 'Intel LGA1700', (SELECT id FROM categories WHERE slug='mb')),
+  ('ram/ddr4', 'DDR4', (SELECT id FROM categories WHERE slug='ram')),
+  ('ram/ddr5', 'DDR5', (SELECT id FROM categories WHERE slug='ram')),
+  ('ram/sodimm', 'SO-DIMM', (SELECT id FROM categories WHERE slug='ram')),
+  ('ssd/nvme-gen4', 'NVMe Gen4', (SELECT id FROM categories WHERE slug='ssd')),
+  ('ssd/nvme-gen5', 'NVMe Gen5', (SELECT id FROM categories WHERE slug='ssd')),
+  ('ssd/sata', 'SATA SSD', (SELECT id FROM categories WHERE slug='ssd')),
+  ('ssd/external', '外接 SSD', (SELECT id FROM categories WHERE slug='ssd')),
+  ('psu/atx', 'ATX', (SELECT id FROM categories WHERE slug='psu')),
+  ('psu/sfx', 'SFX', (SELECT id FROM categories WHERE slug='psu')),
+  ('psu/sfxl', 'SFX-L', (SELECT id FROM categories WHERE slug='psu')),
+  ('case/atx', 'ATX', (SELECT id FROM categories WHERE slug='case')),
+  ('case/matx', 'M-ATX', (SELECT id FROM categories WHERE slug='case')),
+  ('case/itx', 'ITX', (SELECT id FROM categories WHERE slug='case')),
+  ('case/full-tower', '全塔', (SELECT id FROM categories WHERE slug='case')),
+  ('cooler/air', '塔散／空冷', (SELECT id FROM categories WHERE slug='cooler')),
+  ('cooler/aio', '一體式水冷', (SELECT id FROM categories WHERE slug='cooler')),
+  ('cooler/fan', '機殼風扇', (SELECT id FROM categories WHERE slug='cooler')),
+  ('desktop/brand', '品牌桌機', (SELECT id FROM categories WHERE slug='desktop')),
+  ('desktop/diy', 'DIY 套裝', (SELECT id FROM categories WHERE slug='desktop')),
+  ('desktop/mini', 'Mini PC', (SELECT id FROM categories WHERE slug='desktop')),
+  ('desktop/aio', 'AIO 主機', (SELECT id FROM categories WHERE slug='desktop'))
 ON CONFLICT (slug) DO NOTHING;
 
 INSERT INTO merchants (code, name, base_url) VALUES
