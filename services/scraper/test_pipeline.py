@@ -1,0 +1,37 @@
+"""Integration smoke test. Requires an empty, disposable PostgreSQL database."""
+import json
+import os
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest import TestCase, main
+from unittest.mock import patch
+
+import psycopg
+
+from db import insert_price_snapshot, upsert_listing
+from pipeline import DATABASE_URL, initialize, publish
+
+
+class PipelineTest(TestCase):
+    def test_two_merchants(self):
+        with psycopg.connect(DATABASE_URL, autocommit=True) as conn, TemporaryDirectory() as folder:
+            self.assertTrue(conn.info.dbname.endswith("_test"), "Use a disposable *_test database")
+            self.assertIsNone(conn.execute("SELECT to_regclass('product_listings')").fetchone()[0])
+            initialize(conn)
+            initialize(conn)
+            conn.execute("UPDATE categories SET id = 500 WHERE slug = 'gpu/nvidia'")
+            for merchant, price in (("coolpc", 20000), ("sinya", 19000)):
+                listing = upsert_listing(merchant, "華碩 RTX 5070 12G", "sku", "")
+                insert_price_snapshot(listing, price)
+            target = Path(folder) / "products.json"
+            with patch.dict(os.environ, EXPORT_OUT=str(target)):
+                for _ in range(2):
+                    publish(conn)
+                    product, = json.loads(target.read_text())["products"]
+                    self.assertEqual((product["cat"], product["sub"]), ("gpu", "nvidia"))
+                    self.assertEqual((product["a"], product["b"]), (20000, 19000))
+                    self.assertEqual(product["trend"]["b"][0][1], 19000)
+
+
+if __name__ == "__main__":
+    main()

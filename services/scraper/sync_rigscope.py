@@ -1,29 +1,13 @@
 #!/usr/bin/env python3
 """legacy product_listings/price_snapshots → rigscope schema 同步（冪等：每次全量重建 rigscope 資料）。"""
-import os, re, hashlib
+import re, hashlib
 from datetime import datetime, time
 from zoneinfo import ZoneInfo
-from sqlalchemy import create_engine, text
+from sqlalchemy import text
+from db import engine
 
 TW = ZoneInfo("Asia/Taipei")
-URL = os.environ.get("DATABASE_URL", "postgresql://hwprice:hwprice2027@localhost:5433/hardware_price_hub")
-engine = create_engine(URL)
-
-CATMAP = {1: "cpu", 2: "gpu", 3: "mb", 4: "ram", 5: "ssd", 6: "psu", 7: "case", 8: "cooler", 9: "desktop"}
 SUBTYPE = {"gpu": "desktop", "cpu": "desktop", "ram": "dimm", "ssd": "m2", "mb": "atx", "psu": "atx", "case": "tower", "cooler": "air", "desktop": "brand", "other": "misc"}
-
-# 子分類 ID → slug 對照（供 export 用）
-SUBCAT_SLUG = {
-    10: "gpu/nvidia", 11: "gpu/amd", 12: "gpu/intel", 13: "gpu/pro",
-    14: "cpu/amd-ryzen", 15: "cpu/intel-core", 16: "cpu/intel-ultra", 17: "cpu/xeon",
-    18: "mb/am5", 19: "mb/am4", 20: "mb/lga1851", 21: "mb/lga1700",
-    22: "ram/ddr4", 23: "ram/ddr5", 24: "ram/sodimm",
-    25: "ssd/nvme-gen4", 26: "ssd/nvme-gen5", 27: "ssd/sata", 28: "ssd/external",
-    29: "psu/atx", 30: "psu/sfx", 31: "psu/sfxl",
-    32: "case/atx", 33: "case/matx", 34: "case/itx", 35: "case/full-tower",
-    36: "cooler/air", 37: "cooler/aio", 38: "cooler/fan",
-    39: "desktop/brand", 40: "desktop/diy", 41: "desktop/mini", 42: "desktop/aio",
-}
 
 BRAND_KEYS = [
     ("華碩", "ASUS"), ("微星", "MSI"), ("技嘉", "GIGABYTE"), ("華擎", "ASROCK"), ("藍寶石", "SAPPHIRE"),
@@ -213,11 +197,12 @@ def main():
         rows = conn.execute(text("""
             SELECT pl.id, m.code AS merchant, pl.raw_title, pl.merchant_sku_id, pl.product_url,
                    ps.price_ntd, ps.in_stock, ps.price_type, ps.scraped_at, COALESCE(c.slug, 'other') AS cat,
-                   pl.subcategory_id
+                   sc.slug AS sub_slug
             FROM product_listings pl
             JOIN merchants m ON m.id = pl.merchant_id
             JOIN price_snapshots ps ON ps.listing_id = pl.id
             LEFT JOIN categories c ON c.id = pl.category_id
+            LEFT JOIN categories sc ON sc.id = pl.subcategory_id
             WHERE pl.is_active = TRUE
         """)).fetchall()
         print(f"legacy rows: {len(rows)}")
@@ -245,9 +230,7 @@ def main():
             key = r.cat + "|" + norm(core_title(r.raw_title))
             pid = "p" + hashlib.md5(key.encode()).hexdigest()[:16]
             if pid not in products:
-                # 子分類 slug（從 subcategory_id 轉）
-                sub_slug = SUBCAT_SLUG.get(r.subcategory_id) if r.subcategory_id else None
-                products[pid] = {"cat": r.cat, "brand": parse_brand(r.raw_title), "title": r.raw_title, "sub": sub_slug}
+                products[pid] = {"cat": r.cat, "brand": parse_brand(r.raw_title), "title": r.raw_title, "sub": r.sub_slug}
         for pid, p in products.items():
             specs = parse_specs(p["cat"], p["title"])
             # 子分類：從 sub slug 取最後段（例如 "gpu/nvidia" → "nvidia"）

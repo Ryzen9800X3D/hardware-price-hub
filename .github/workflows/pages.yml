@@ -47,34 +47,20 @@ jobs:
           python-version: "3.12"
 
       - name: Install scraper deps
-        run: pip install httpx chardet "sqlalchemy>=2.0" "psycopg[binary]" beautifulsoup4 lxml
+        run: pip install -r services/scraper/requirements.txt
 
-      - name: Init DB schema
-        run: PGPASSWORD=hwprice2027 psql -h localhost -U hwprice -d hardware_price_hub -f db/init.sql
-
-      - name: Init rigscope schema
-        run: PGPASSWORD=hwprice2027 psql -h localhost -U hwprice -d hardware_price_hub -f db/RigScope_01_Schema.sql
-
-      - name: Run scrapers (coolpc + sinya)
+      - name: Test catalog pipeline
         env:
-          DATABASE_URL: postgresql://hwprice:hwprice2027@localhost:5432/hardware_price_hub
-          PYTHONPATH: services/scraper
+          PGPASSWORD: hwprice2027
+          DATABASE_URL: postgresql://hwprice:hwprice2027@localhost:5432/hub_test
         run: |
-          python services/scraper/collectors/coolpc.py
-          python services/scraper/collectors/sinya.py
+          createdb -h localhost -U hwprice hub_test
+          python services/scraper/test_pipeline.py
 
-      - name: Classify products (SQL)
-        run: PGPASSWORD=hwprice2027 psql -h localhost -U hwprice -d hardware_price_hub -f db/classify.sql
-
-      - name: Sync to rigscope schema
+      - name: Collect, classify, sync and export
         env:
           DATABASE_URL: postgresql://hwprice:hwprice2027@localhost:5432/hardware_price_hub
-        run: python services/scraper/sync_rigscope.py
-
-      - name: Export static JSON
-        env:
-          DATABASE_URL: postgresql://hwprice:hwprice2027@localhost:5432/hardware_price_hub
-        run: python services/scraper/export_json.py
+        run: python services/scraper/pipeline.py
 
       - name: Setup Node
         uses: actions/setup-node@v4

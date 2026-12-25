@@ -190,6 +190,7 @@ function Chart({ trend }: { trend: { a: Pt[]; b: Pt[] } }) {
 
 export default function Home() {
   const [products, setProducts] = useState<Prod[]>([]);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [loading, setLoading] = useState(true);
   const [cat, setCatState] = useState("gpu");
   const [sub, setSub] = useState("");
@@ -211,14 +212,18 @@ export default function Home() {
 
   useEffect(() => {
     fetch("data/products.json")
-      .then((r) => r.json())
+      .then((r) => {
+        if (!r.ok) throw new Error(String(r.status));
+        return r.json();
+      })
       .then((d) => {
-        const arr = Array.isArray(d) ? d : d.products || [];
+        const arr = Array.isArray(d) ? d : d.products;
+        if (!Array.isArray(arr)) throw new Error("Invalid catalog");
         setProducts(arr);
         if (!Array.isArray(d) && d.updatedAt) setUpdatedAt(d.updatedAt);
         setLoading(false);
       })
-      .catch(() => setLoading(false));
+      .catch(() => { setLoadFailed(true); setLoading(false); });
     try {
       setFav(JSON.parse(localStorage.getItem("rig.v1.fav") || "[]"));
       setBuild(JSON.parse(localStorage.getItem("rig.v1.build") || "{}"));
@@ -264,6 +269,7 @@ export default function Home() {
       if (stock === "one" && !b) return false;
       return true;
     });
+    const exact = new Set<Prod>();
     // 搜尋時精確符合排前面（query 為完整 token 而非子字串），再依價格排序
     if (qs.length) {
       const isExact = (p: Prod) => {
@@ -275,19 +281,13 @@ export default function Home() {
           return !/^[a-z0-9]/.test(after); // 後面不接英數字 → 完整型號
         });
       };
-      list.sort((x, y) => {
-        const ex = isExact(x) ? 0 : 1, ey = isExact(y) ? 0 : 1;
-        if (ex !== ey) return ex - ey;
-        const bx = bestOf(x), by = bestOf(y);
-        const nx = bx == null ? 1 : 0, ny = by == null ? 1 : 0;
-        if (nx !== ny) return nx - ny;
-        if (order === "low") return (bx as number) - (by as number);
-        if (order === "high") return (by as number) - (bx as number);
-        return 0;
-      });
-      return list;
+      for (const product of list) {
+        if (isExact(product)) exact.add(product);
+      }
     }
     list.sort((x, y) => {
+      const priority = Number(exact.has(y)) - Number(exact.has(x));
+      if (priority) return priority;
       const bx = bestOf(x), by = bestOf(y);
       const nx = bx == null ? 1 : 0, ny = by == null ? 1 : 0;
       if (nx !== ny) return nx - ny;
@@ -566,6 +566,8 @@ export default function Home() {
               <tbody>
                 {loading ? (
                   <tr><td colSpan={5} className="empty">載入中…</td></tr>
+                ) : loadFailed ? (
+                  <tr><td colSpan={5} className="empty">價格資料載入失敗 <button className="btn" onClick={() => location.reload()}>重新載入</button></td></tr>
                 ) : rows.length === 0 ? (
                   <tr><td colSpan={5} className="empty">沒有符合的商品<br /><button className="btn" onClick={() => { setQuery(""); setBrand(""); setBudget(""); setStock("all"); }}>清除搜尋與篩選</button></td></tr>
                 ) : (

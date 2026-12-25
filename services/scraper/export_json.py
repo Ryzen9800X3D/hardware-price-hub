@@ -1,18 +1,14 @@
 """rigscope schema → 靜態 JSON 匯出（給 GitHub Pages / 本機 web 用）"""
-import sys, os, json
-from datetime import date, datetime, timezone, timedelta
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import os, json, tempfile
+from pathlib import Path
+from datetime import datetime, timezone, timedelta
+
 from sqlalchemy import text
 from db import engine
 
-# 容器內 /app = services/scraper，需掛載對應；主機用相對路徑
-_here = os.path.dirname(os.path.abspath(__file__))
-if os.environ.get("EXPORT_OUT"):
-    OUT = os.environ["EXPORT_OUT"]
-elif _here == "/app":
-    OUT = "/web_public/data/products.json"
-else:
-    OUT = os.path.join(_here, "..", "..", "apps", "web", "public", "data", "products.json")
+DEFAULT_OUT = Path(__file__).resolve().parents[2] / "apps/web/public/data/products.json"
+TW = timezone(timedelta(hours=8))
+
 
 def export():
     with engine.connect() as conn:
@@ -28,11 +24,11 @@ def export():
 
         # 30 天每日最低價走勢（v_daily_prices，兩通路各一條）
         trend = {}
-        since = date.today() - timedelta(days=30)
+        since = datetime.now(TW).date() - timedelta(days=29)
         for r in conn.execute(text("""
             SELECT product_id, merchant_code, day_tw, daily_low_ntd
             FROM rigscope.v_daily_prices
-            WHERE day_tw >= :since
+            WHERE day_tw >= :since AND merchant_code IN ('coolpc', 'sinya')
             ORDER BY product_id, merchant_code, day_tw
         """), {"since": since}):
             slot = "a" if r.merchant_code == "coolpc" else "b"
@@ -66,17 +62,27 @@ def export():
             "trend": trend.get(r.product_id, {"a": [], "b": []}),
         })
 
-    tw = timezone(timedelta(hours=8))
+    if not data:
+        raise RuntimeError("商品清單為空，保留上次匯出")
     payload = {
-        "updatedAt": datetime.now(tw).isoformat(timespec="minutes"),
+        "updatedAt": datetime.now(TW).isoformat(timespec="minutes"),
         "count": len(data),
         "products": data,
     }
 
-    os.makedirs(os.path.dirname(OUT), exist_ok=True)
-    with open(OUT, "w", encoding="utf-8") as f:
-        json.dump(payload, f, ensure_ascii=False)
-    print(f"[export] {len(data)} products → {OUT} (updatedAt={payload['updatedAt']})")
+    out = Path(os.getenv("EXPORT_OUT") or DEFAULT_OUT)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile(dir=out.parent, delete=False, mode="w", encoding="utf-8") as f:
+        tmp = Path(f.name)
+        try:
+            json.dump(payload, f, ensure_ascii=False, separators=(",", ":"))
+            f.close()
+            tmp.chmod(0o644)
+            tmp.replace(out)
+        finally:
+            tmp.unlink(missing_ok=True)
+    print(f"[export] {len(data)} products → {out}")
+
 
 if __name__ == "__main__":
     export()

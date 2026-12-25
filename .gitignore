@@ -5,3 +5,4 @@ __pycache__/
 .env
 pgdata/
 *.log
+apps/web/out/

@@ -1,39 +1,30 @@
-# Hardware Price Hub — 電腦硬體比價與國外評測推薦平台
+# Hardware Price Hub
 
-跨通路比價（原價屋／欣亞）＋ 國外基準跑分 ＋ 台灣在地化 CP 值推薦。
+[線上比價](https://ryzen9800x3d.github.io/hardware-price-hub/) 提供原價屋與欣亞商品搜尋、價格比較、收藏與配單。
 
-## 🌐 內建網頁
-
-**GitHub Pages（公網）：** https://ryzen9800x3d.github.io/hardware-price-hub/
-
-**本地部署：** http://192.168.10.101:3001
-
-- 搜尋品名（例：RTX5060）即跨通路比價
-- 資料每 6 小時自動更新（原價屋估價單 + 欣亞 gateway API）
-
-## 架構
-
-- **services/scraper/** — Python 資料採集（httpx + BeautifulSoup + Playwright）
-- **apps/web/** — Next.js 前端 + API（比價頁、天梯、歷史價、推薦）
-- **db/init.sql** — PostgreSQL Schema（categories / merchants / canonical_products / listings / price_snapshots / benchmarks / reviews / recommendation_cache）
-- **docker-compose.yml** — 一鍵啟動 DB + Scraper + Web
-
-## 快速開始
+## 本機啟動
 
 ```bash
-docker compose up -d          # 啟動 PostgreSQL + Web
-docker compose run scraper    # 執行一次採集
+docker compose up -d db web
+docker compose run --rm scraper
 ```
 
-## 技術棧
+開啟 http://localhost:3001 。首次採集前會讀取版本庫中的商品快照。重新採集後請重新整理頁面。Compose 的資料庫帳密僅供本機開發。
 
-- 爬蟲：Python（httpx、BeautifulSoup、rapidfuzz、Playwright）
-- 前端：Next.js 15 + React 19 + Recharts
-- 資料庫：PostgreSQL 16
-- 部署：Docker Compose（192.168.10.101）
+## 資料流程
 
-## 開發路線
+1. Docker、本機排程和 GitHub Pages 共用 `services/scraper/pipeline.py`。新資料庫依序套用 `db/init.sql` 和 `db/RigScope_01_Schema.sql`。既有資料庫需已有相容的分類字典與欄位。
+2. 兩個採集器寫入 PostgreSQL 的商品刊登與價格快照。`db/classify.sql` 以品名判定分類，透過 slug 查找分類編號。
+3. `sync_rigscope.py` 在交易內重建 RigScope 商品與報價。請使用專用資料庫，避免在重建的資料表中保存手動修改。
+4. `export_json.py` 產生 `apps/web/public/data/products.json`。完整採集任一通路零筆或匯出清單為空時，保留原檔。
+5. `apps/web` 使用 Next.js 靜態匯出，瀏覽器直接讀取 JSON。前端不需連線資料庫。
 
-- Phase 1：GPU + CPU 比價 MVP（品名解析 + Entity Resolution）
-- Phase 2：全品類擴展 + 歷史價格曲線 + 降價通知
-- Phase 3：情境推薦器 + 裝機配單器
+## 排程與驗證
+
+使用 Python 3.12，安裝 `pip install -r services/scraper/requirements.txt` 後執行 `services/scraper/run_scrapers.sh`。預設連線本機 5433，可設定 `DATABASE_URL` 和 `EXPORT_OUT`。
+
+整合測試需提供全新、名稱以 `_test` 結尾的 PostgreSQL 16 資料庫。設定測試專用的 `DATABASE_URL` 後執行 `python services/scraper/test_pipeline.py`。測試會寫入模擬商品並保留測試資料。
+
+前端建置使用 Node.js 20，在 `apps/web` 執行 `npm ci && NEXT_PUBLIC_BASE_PATH=/hardware-price-hub npm run build`。
+
+GitHub Actions 在 main 推送、手動觸發或每六小時執行。每次使用全新的資料庫，因此 Pages 不會跨次累積歷史價格。本機使用持久化的 pgdata 才能保留歷次快照。
