@@ -1,6 +1,8 @@
 # Hardware Price Hub
 
-[線上比價](https://ryzen9800x3d.github.io/hardware-price-hub/) 提供原價屋與欣亞商品搜尋、價格比較、收藏與配單。
+[線上比價](https://ryzen9800x3d.github.io/hardware-price-hub/) 只收錄 CPU、GPU、SSD、RAM、POWER 五類零件。依預算與規格提供選購建議，支援原價屋與欣亞報價、收藏及同類別最多三款比較。
+
+`services/scraper/catalog.py` 在匯出時排除整機、配件與條件式促銷。`apps/web/lib/guide.ts` 依品名解析規格並推薦。CPU、GPU 估分取自站內對照表，未收錄的型號不參與效能排行首選。SSD、RAM 依標示容量計算每 GB 單價。POWER 以瓦數、效率標示及接頭規格等資訊輔助選購。
 
 ## 本機啟動
 

@@ -87,15 +87,18 @@ export function perfIndex(cat: string, name: string): number | null {
   if (!table) return null;
   const n = normModel(name);
   if (!n) return null;
-  const keys = Object.keys(table).sort((a, b) => b.length - a.length);
-  for (const k of keys) {
-    if (n.includes(k)) return table[k];
-  }
-  return null;
+  const model =
+    cat === "gpu"
+      ? n
+      : n.replace(/^(?:amd)?ryzen[3579]|^(?:intel)?core(?:i[3579])?/, "");
+  return table[model] ?? null;
 }
 
 // 每千元效能＝效能指數 × 1,000 ÷ 最低價（無指數或無價格回傳 null）
-export function cpValue(score: number | null, price: number | null): number | null {
+export function cpValue(
+  score: number | null,
+  price: number | null,
+): number | null {
   if (score == null || price == null || price <= 0) return null;
   return Math.round((score / price) * 1000);
 }

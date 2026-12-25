@@ -1,9 +1,9 @@
 export const metadata = {
   title: 'RigScope｜硬體比價平台 — 原價屋 × 欣亞數位',
-  description: '台灣硬體比價、效能評測與智慧裝機平台。顯示卡、CPU、記憶體、SSD 跨通路比價，即時價格走勢與 CP 值排行。',
+  description: 'CPU、GPU、SSD、RAM、POWER 五類硬體推薦，依預算比較價格、效能與規格。',
   openGraph: {
     title: 'RigScope｜硬體比價平台',
-    description: '原價屋 × 欣亞數位跨通路比價，價格走勢與裝機清單。',
+    description: '原價屋 × 欣亞數位跨通路比價，五大硬體選購指南。',
     locale: 'zh_TW',
     type: 'website',
   },

@@ -5,6 +5,7 @@ from datetime import datetime, timezone, timedelta
 
 from sqlalchemy import text
 from db import engine
+from catalog import eligible
 
 DEFAULT_OUT = Path(__file__).resolve().parents[2] / "apps/web/public/data/products.json"
 TW = timezone(timedelta(hours=8))
@@ -49,6 +50,8 @@ def export():
 
     data = []
     for r in prods:
+        if not eligible(r.category_code, r.name):
+            continue
         data.append({
             "id": r.product_id,
             "cat": r.category_code,

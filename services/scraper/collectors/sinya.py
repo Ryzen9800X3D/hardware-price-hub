@@ -13,12 +13,9 @@ API_BASE = "https://gateway.sinya.com.tw"
 CATEGORY_KEYWORDS = {
     "gpu": ["RTX", "GTX", "RX 7", "RX 9", "RX7", "RX9", "Radeon", "顯示卡", "顯卡", "Arc A"],
     "cpu": ["Ryzen", "Core i5", "Core i7", "Core i9", "Core Ultra"],
-    "mb": ["主機板", "B850", "X870", "Z890", "B860"],
     "ram": ["DDR5", "DDR4"],
     "ssd": ["SSD", "NVMe"],
     "psu": ["電源供應器", "80 PLUS"],
-    "case": ["機殼"],
-    "cooler": ["水冷", "空冷", "散熱器"],
 }
 
 def detect_price_type(title):

@@ -55,6 +55,7 @@ jobs:
           DATABASE_URL: postgresql://hwprice:hwprice2027@localhost:5432/hub_test
         run: |
           createdb -h localhost -U hwprice hub_test
+          python -m unittest discover -s services/scraper -p test_catalog.py
           python services/scraper/test_pipeline.py
 
       - name: Collect, classify, sync and export
