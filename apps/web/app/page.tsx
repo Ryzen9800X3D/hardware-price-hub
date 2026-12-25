@@ -78,6 +78,9 @@ export default function Home() {
     [stamp, setStamp] = useState(""),
     [failure, fail] = useState(false);
   const [cat, setCat] = useState<Cat>("cpu"),
+    [maker, setMaker] = useState(""),
+    [cache, setCache] = useState(""),
+    [kind, setKind] = useState(""),
     [group, setGroup] = useState(""),
     [budget, setBudget] = useState(""),
     [query, setQuery] = useState(""),
@@ -123,6 +126,9 @@ export default function Home() {
     return items
       .filter(
         (p) =>
+          (!maker || p.memory?.vendor === maker) &&
+          (!cache || p.memory?.cache === cache) &&
+          (!kind || p.memory?.type === kind) &&
           (!group || p.group === group) &&
           (!+budget || p.price <= +budget) &&
           qs.every((q) => p.search.includes(q)),
@@ -135,13 +141,16 @@ export default function Home() {
               ? b.metric - a.metric
               : 0) || a.price - b.price,
       );
-  }, [items, group, budget, query, order]);
+  }, [items, group, budget, query, order, maker, cache, kind]);
   const cards = useMemo(() => picks(cat, rows), [cat, rows]);
   const max = Math.max(...rows.map((p) => p.metric), 1);
   const [label, name, m, v, tip] = categories[cat];
   const reset = () => {
     setBudget("");
     setGroup("");
+    setMaker("");
+    setCache("");
+    setKind("");
     setQuery("");
     sort("rank");
     show(12);
@@ -301,6 +310,70 @@ export default function Home() {
           </label>
           <button onClick={reset}>重設</button>
         </section>
+        {(cat === "ssd" || cat === "ram") && (
+          <section className="chips">
+            <div>
+              {(
+                [
+                  {
+                    field: "vendor",
+                    label: cat === "ssd" ? "NAND 顆粒廠牌" : "記憶體顆粒廠牌",
+                    val: maker,
+                    set: setMaker,
+                  },
+                  {
+                    field: "type",
+                    label: cat === "ssd" ? "NAND 類型" : "顆粒版本",
+                    val: kind,
+                    set: setKind,
+                  },
+                  {
+                    field: "cache",
+                    label: "獨立 DRAM",
+                    val: cache,
+                    set: setCache,
+                  },
+                ] as const
+              ).map(({ field, label, val, set }) => {
+                if (field === "cache" && cat === "ram") return null;
+                const values = Array.from(
+                  new Set(items.map((p) => p.memory?.[field]).filter(Boolean)),
+                ).sort((a, b) =>
+                  a === "未確認" ? 1 : b === "未確認" ? -1 : a.localeCompare(b),
+                );
+                if (field === "cache")
+                  values.splice(0, values.length, "有", "無", "未確認");
+                return (
+                  <label key={field}>
+                    {label}
+                    <select
+                      aria-label={label}
+                      value={val}
+                      onChange={(e) => {
+                        set(e.target.value);
+                        show(12);
+                      }}
+                    >
+                      <option value="">全部</option>
+                      {values.map((v) => (
+                        <option key={v} value={v}>
+                          {v}（
+                          {items.filter((p) => p.memory?.[field] === v).length}
+                          ）
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                );
+              })}
+            </div>
+            <small>
+              顆粒資訊取自商品標示或同規格評測，批次可能不同。
+              {cat === "ssd" && "HMB 借用系統記憶體，不算獨立 DRAM。"}
+              點選型號查看來源。
+            </small>
+          </section>
+        )}
         {!stamp ? (
           <div className="empty">
             {failure ? (
@@ -343,6 +416,9 @@ export default function Home() {
                       </strong>
                       <h3>{p.title}</h3>
                       <small>{p.spec}</small>
+                      {p.memory && (
+                        <small className="chipline">{p.memory.summary}</small>
+                      )}
                       <p>{reason}</p>
                       <div className="cost">
                         {money(p.price)}{" "}
@@ -404,6 +480,9 @@ export default function Home() {
                     <span>
                       {p.title}
                       <small>{p.spec}</small>
+                      {p.memory && (
+                        <small className="chipline">{p.memory.summary}</small>
+                      )}
                     </span>
                   </button>
                   <div className="metric">
@@ -518,6 +597,7 @@ export default function Home() {
                 <div className="comparison" key={p.id}>
                   <b>{p.title}</b>
                   <small>{p.name}</small>
+                  {p.memory && <p className="chipline">{p.memory.summary}</p>}
                   <p>
                     {m} {metric(p)}　{v} {value(p)}
                   </p>
@@ -543,6 +623,27 @@ export default function Home() {
                 <Art p={panel} />
                 <h2>{panel.title}</h2>
                 <p>{panel.name}</p>
+                {panel.memory && (
+                  <div className="memoryDetail">
+                    <b>{panel.memory.summary}</b>
+                    <p>
+                      {panel.memory.url ? (
+                        <>
+                          <a
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            href={panel.memory.url}
+                          >
+                            查看同規格評測 ↗
+                          </a>
+                          　評測樣品僅供參考，購買前請確認實際批次。
+                        </>
+                      ) : (
+                        "依通路品名辨識。未確認表示缺乏明確資料，不能由產品品牌判定。"
+                      )}
+                    </p>
+                  </div>
+                )}
                 <div className="detail">
                   <span>
                     原價屋 <b>{money(panel.a)}</b>

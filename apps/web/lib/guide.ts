@@ -1,3 +1,4 @@
+import { memoryInfo } from "./memory";
 import { perfIndex, cpValue } from "./bench";
 
 export const categories = {
@@ -153,6 +154,7 @@ export function describe(p: Raw) {
     title = title.split(/雙8|銅牌|金牌|全模/)[0].trim();
     if (!title.includes(group)) title += " " + group;
   }
+  const memory = memoryInfo(cat, s);
   const bench = cat === "cpu" || cat === "gpu";
   if (bench) metric = perfIndex(cat, title) || 0;
   const value = bench
@@ -174,7 +176,8 @@ export function describe(p: Raw) {
     bench,
     rank,
     value,
-    search: norm(s + p.brand + title + spec),
+    memory,
+    search: norm(s + p.brand + title + spec + (memory?.summary || "")),
   };
 }
 export type Part = ReturnType<typeof describe>;
