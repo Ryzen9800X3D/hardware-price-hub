@@ -29,11 +29,13 @@ SELECT id, raw_title, CASE
     THEN 'ram'
   -- 固態硬碟(5)：SSD/NVMe/M.2＋容量（排除散熱片/外接盒/轉接卡/整機/筆電/NAS/含CPU型號的整機/組合包）
   -- 容量需為獨立 token（前后非英數字），避免 USB10G/AS-T10G3 等傳輸速度誤判為容量
-  WHEN raw_title ~* 'SSD|NVMe|M\.2|固態'
+  -- 介面詞放寬：原價屋內部 NVMe/SATA 標題常只寫 Gen4/Gen5/PCIe 4.0/SATA 3（無 SSD/NVMe/M.2 字樣）
+  -- PCIe 需帶 .0（避免誤判 PSU 的 ATX3.1/PCIe 5.1）
+  WHEN raw_title ~* 'SSD|NVMe|M\.2|固態|Gen[345]|PCIe\s*[345]\.0|SATA\s*3'
        AND raw_title ~* '(^|[^A-Za-z0-9])(\d+)\s*(TB|GB|G|T)([^A-Za-z]|$)'
        AND raw_title !~ '\d+\s*Gb'
        AND raw_title !~ 'USB.?\d+G'
-       AND raw_title !~ '筆電|筆記型|電競筆電|遊戲主機|電競主機|桌上型|整機|套裝|DIY機|電腦主機|工作站|電競電腦|電腦|MacBook|Mac |iPad|平板|支撐架|支架|連接線|傳輸線|線材|延長線|外接盒|擴充卡|PCIe\s*擴充|PCI-E|FLASHSTOR|NAS|群暉|Synology|QNAP|R[3579]\s*\d{4}G|Pentium|Celeron|\d+型|對烤|雙規|欣亞PC|酷！PC|曜界|破界|麥拉倫|燈效|FROZN|導管|雙塔|水冷|鍵盤|機殼|電供|促銷|Windo|Windows|RTX|GTX|Radeon|RX\s?\d{3,4}|加購|限購'
+       AND raw_title !~ '筆電|筆記型|電競筆電|遊戲主機|電競主機|桌上型|整機|套裝|DIY機|電腦主機|工作站|電競電腦|電腦|MacBook|Mac |iPad|平板|支撐架|支架|連接線|傳輸線|線材|延長線|外接盒|擴充卡|PCIe\s*擴充|PCI-E|FLASHSTOR|NAS|群暉|Synology|QNAP|R[3579]\s*\d{4}G|Pentium|Celeron|\d+型|對烤|雙規|欣亞PC|酷！PC|曜界|破界|麥拉倫|燈效|FROZN|導管|雙塔|水冷|鍵盤|機殼|電供|促銷|Windo|Windows|RTX|GTX|Radeon|RX\s?\d{3,4}|加購|限購|加速器'
     THEN 'ssd'
   -- 電源(6)：電源型號＋額定功率（排除電源線/傳輸線/整機/UPS/組合包/散熱器TDP/欣亞PC整機/機殼/螢幕/充電器/風扇/行動電源/攝影機）
   WHEN raw_title ~* '電源|PSU|\d{3,4}W|80\s*PLUS'

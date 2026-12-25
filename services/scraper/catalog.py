@@ -12,6 +12,10 @@ EXCLUDE = re.compile(
 
 def eligible(cat, name):
     s = unicodedata.normalize("NFKC", name)
+    # 去除 ~加送/送…~ 贈品片段（例：贈「行動電源」誤觸「行動」排除）
+    s = re.sub(r"~[^~]*~", "", s)
+    # 2.5吋 是 SATA SSD 常見尺寸，非筆電/螢幕吋數，避免被 \d+吋 誤排除
+    s = s.replace("2.5吋", "2.5寸")
     if EXCLUDE.search(s):
         return False
     if cat == "cpu":
