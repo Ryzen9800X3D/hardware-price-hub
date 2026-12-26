@@ -1,0 +1,15 @@
+import assert from "node:assert/strict";
+import { powerInfo } from "./lib/power";
+const gr = powerInfo("COUGAR GR 850W", 850);
+assert.equal(gr.oem, "XWY");
+assert.equal(powerInfo("COUGAR GR 1000W", 1000).oem, "RSY");
+assert.equal(powerInfo("COUGAR GR 750W", 750).tier, "未確認");
+assert.equal(powerInfo("酷碼 MWE GOLD V3 850W 直出線", 850).oem, "Gospower");
+assert.equal(powerInfo("酷碼 MWE GOLD V3 850W 全模組", 850).oem, "Lite-on");
+assert.equal(powerInfo("酷碼 MWE GOLD V3 850W", 850).tier, "未確認");
+assert.equal(powerInfo("XPG CORE REACTOR II VE 850W", 850).tier, "A");
+assert.equal(powerInfo("XPG CORE REACTOR II 850W", 850).tier, "A+");
+assert.equal(powerInfo("XPG CORE REACTOR III 850W", 850).tier, "未確認");
+assert.equal(powerInfo("XPG KYBER II 750W 半模", 750).modular, "半模組");
+assert.equal(powerInfo("白金牌 1000W 非模組", 1000).modular, "直出線");
+assert.equal(powerInfo("振華 BRONZE KING II PLUS 650W", 650).modular, "直出線");

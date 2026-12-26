@@ -1,3 +1,4 @@
+import { powerInfo } from "./power";
 import { diskMark } from "./disk";
 import { memoryInfo } from "./memory";
 import { lookup, boardMemory, cpValue } from "./bench";
@@ -162,13 +163,13 @@ export function describe(p: Raw) {
     spec = [
       s.match(/白金牌?|鈦金牌?|金牌|銀牌|銅牌|Gold|Bronze|Platinum/i)?.[0],
       s.match(/SFX-?L?|ATX\s*3\.\d/i)?.[0],
-      s.match(/全模組?|半模組?|直出/)?.[0],
     ]
       .filter(Boolean)
       .join(" · ");
     title = title.split(/雙8|銅牌|金牌|全模/)[0].trim();
     if (!title.includes(group)) title += " " + group;
   }
+  const power = cat === "psu" ? powerInfo(s, metric) : null;
   const memory = memoryInfo(cat, s);
   const bench = cat === "cpu" || cat === "gpu";
   const disk = cat === "ssd" ? diskMark(s, gb) : null;
@@ -198,7 +199,15 @@ export function describe(p: Raw) {
     rank,
     value,
     memory,
-    search: norm(s + p.brand + title + spec + (memory?.summary || "")),
+    power,
+    search: norm(
+      (power?.summary || "") +
+        s +
+        p.brand +
+        title +
+        spec +
+        (memory?.summary || ""),
+    ),
   };
 }
 export type Part = ReturnType<typeof describe>;
@@ -255,20 +264,26 @@ export function picks(cat: Cat, rows: Part[]) {
       (p) => categories[cat][2] + " " + fmt(p.metric),
     );
   } else if (cat === "psu") {
+    const rated = (p: Part) =>
+      p.power?.match && p.power.order < 6 ? 6 - p.power.order : 0;
     pick(
-      "主流金牌",
-      (p) =>
-        p.metric >= 750 && /^(?:金牌|Gold)/i.test(p.spec) && /3\.1/.test(p.spec)
-          ? low(p)
-          : 0,
-      () => "750W 以上，支援 ATX 3.1",
+      "全模組首選",
+      (p) => (p.power?.modular === "全模組" ? rated(p) : 0),
+      (p) => "Tier " + p.power.tier + " · 可拆式線材",
     );
     pick(
-      "高瓦數之選",
-      (p) => (p.metric >= 1000 && /全模/.test(p.spec) ? low(p) : 0),
-      () => "千瓦以上全模組，方便理線",
+      "千瓦級首選",
+      (p) => (p.metric >= 1000 ? rated(p) : 0),
+      (p) => p.metric + "W · Tier " + p.power.tier,
     );
-    pick("省預算", low, (p) => p.metric + "W，先確認整機瓦數需求");
+    pick(
+      "省預算",
+      (p) => (rated(p) ? low(p) : 0),
+      (p) => "Tier " + p.power.tier + " · " + p.power.modular,
+    );
+    if (!result.length)
+      pick("最低報價", low, () => "僅比較價格，請確認完整規格");
+    return result;
   } else {
     if (cat === "ssd") {
       pick(

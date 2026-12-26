@@ -1,5 +1,6 @@
 "use client";
 
+import { spl, tiers, checkedPower } from "../lib/power";
 import { diskList } from "../lib/disk";
 import { checked, lists } from "../lib/bench";
 import { useState, useMemo, useEffect, useRef } from "react";
@@ -87,6 +88,11 @@ export default function Home() {
     [group, setGroup] = useState(""),
     [budget, setBudget] = useState(""),
     [query, setQuery] = useState(""),
+    [powerFilters, setPowerFilters] = useState({
+      oem: "",
+      modular: "",
+      tier: "",
+    }),
     [capacity, setCapacity] = useState(""),
     [order, sort] = useState("rank"),
     [limit, show] = useState(12);
@@ -130,6 +136,10 @@ export default function Home() {
     return items
       .filter(
         (p) =>
+          (cat !== "psu" ||
+            Object.entries(powerFilters).every(
+              ([k, v]) => !v || p.power?.[k as keyof typeof powerFilters] === v,
+            )) &&
           (!capacity || p.amount === Number(capacity)) &&
           (!maker || p.memory?.vendor === maker) &&
           (!cache || p.memory?.cache === cache) &&
@@ -140,15 +150,28 @@ export default function Home() {
       )
       .sort(
         (a, b) =>
-          (order === "rank"
-            ? b.rank - a.rank
-            : order === "diskValue"
-              ? b.diskValue - a.diskValue
-              : order === "metric"
-                ? b.metric - a.metric
-                : 0) || a.price - b.price,
+          (order === "tier"
+            ? a.power.order - b.power.order
+            : order === "rank"
+              ? b.rank - a.rank
+              : order === "diskValue"
+                ? b.diskValue - a.diskValue
+                : order === "metric"
+                  ? b.metric - a.metric
+                  : 0) || a.price - b.price,
       );
-  }, [items, group, budget, query, order, maker, cache, kind, capacity]);
+  }, [
+    items,
+    powerFilters,
+    group,
+    budget,
+    query,
+    order,
+    maker,
+    cache,
+    kind,
+    capacity,
+  ]);
   const cards = useMemo(() => picks(cat, rows), [cat, rows]);
   const max = Math.max(...rows.map((p) => p.metric), 1);
   const [label, name, m, v, tip] = categories[cat];
@@ -157,10 +180,11 @@ export default function Home() {
     setGroup("");
     setMaker("");
     setCapacity("");
+    setPowerFilters({ oem: "", modular: "", tier: "" });
     setCache("");
     setKind("");
     setQuery("");
-    sort("rank");
+    sort(cat === "psu" ? "tier" : "rank");
     show(12);
   };
   function heart(p: Part) {
@@ -219,6 +243,7 @@ export default function Home() {
                     if (cat !== c) {
                       setCat(c);
                       reset();
+                      sort(c === "psu" ? "tier" : "rank");
                       select([]);
                     }
                   }}
@@ -354,6 +379,69 @@ export default function Home() {
           </label>
           <button onClick={reset}>重設</button>
         </section>
+        {cat === "psu" && (
+          <section className="chips powerFilters">
+            <div>
+              {(["modular", "oem", "tier"] as const).map((k) => {
+                const options = Array.from(
+                  new Set(items.map((p) => p.power[k])),
+                ).sort((a, b) =>
+                  k === "tier"
+                    ? tiers.indexOf(a) - tiers.indexOf(b)
+                    : a === "未確認"
+                      ? 1
+                      : b === "未確認"
+                        ? -1
+                        : a.localeCompare(b),
+                );
+                const label = {
+                  oem: "代工廠（OEM / ODM）",
+                  modular: "線材模組",
+                  tier: "SPL Tier 分級",
+                }[k];
+                return (
+                  <label key={k}>
+                    {label}
+                    <select
+                      aria-label={label}
+                      value={powerFilters[k]}
+                      onChange={(e) => {
+                        setPowerFilters({
+                          ...powerFilters,
+                          [k]: e.target.value,
+                        });
+                        show(12);
+                      }}
+                    >
+                      <option value="">全部</option>
+                      {options.map((v) => (
+                        <option key={v} value={v}>
+                          {v}（{items.filter((p) => p.power[k] === v).length}）
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                );
+              })}
+            </div>
+            <small>
+              依{" "}
+              <a href={spl} target="_blank" rel="noreferrer">
+                SPL’s PSU Tier List ↗
+              </a>{" "}
+              · {checkedPower} 查核 · 篩選結果中{" "}
+              {rows.filter((p) => p.power.match).length}/{rows.length}{" "}
+              筆有分級。未確認不代表低階。
+              <a
+                href={spl + "tiering-criteria"}
+                target="_blank"
+                rel="noreferrer"
+              >
+                分級標準 ↗
+              </a>
+            </small>
+          </section>
+        )}
         {(cat === "ssd" || cat === "ram") && (
           <section className="chips">
             <div>
@@ -482,6 +570,12 @@ export default function Home() {
                       </strong>
                       <h3>{p.title}</h3>
                       <small>{p.spec}</small>
+                      {p.power && (
+                        <small className="powerLine">
+                          <b data-tier={p.power.tier[0]}>Tier {p.power.tier}</b>{" "}
+                          {p.power.modular} · {p.power.oem}
+                        </small>
+                      )}
                       {p.memory && (
                         <small className="chipline">{p.memory.summary}</small>
                       )}
@@ -518,6 +612,7 @@ export default function Home() {
                     show(12);
                   }}
                 >
+                  {cat === "psu" && <option value="tier">Tier 高至低</option>}
                   <option value="rank">
                     {rows[0].bench ? "性價比優先" : v + "最低"}
                   </option>
@@ -549,6 +644,12 @@ export default function Home() {
                     <span>
                       {p.title}
                       <small>{p.spec}</small>
+                      {p.power && (
+                        <small className="powerLine">
+                          <b data-tier={p.power.tier[0]}>Tier {p.power.tier}</b>{" "}
+                          {p.power.modular} · {p.power.oem}
+                        </small>
+                      )}
                       {p.memory && (
                         <small className="chipline">{p.memory.summary}</small>
                       )}
@@ -636,7 +737,7 @@ export default function Home() {
                   : cat === "ssd"
                     ? "PassMark Disk Rating 是綜合儲存效能分數，越高越好。每千元跑分以分數乘 1,000 再除以單買價。標示參考的是同容量的其他或合併版本，或樣本較少的結果，僅供排序對照，不列入跑分首選。缺分仍可比較每 GB 價格。"
                     : cat === "psu"
-                      ? "主流款取至少 750W 且標示金牌與 ATX 3.1 的低價選項，高瓦數款取至少 1000W 的全模組低價款。每瓦價格僅衡量功率成本。"
+                      ? "全模組、千瓦級與省預算推薦限 SPL A+ 至 B-。前兩項優先看分級，同級選低價，省預算選最低價。沒有符合的型號時僅顯示最低報價。Tier 為第三方評級，80 PLUS 是效率標示。"
                       : "每 GB 價格以最低單買價除以標示容量，1 TB 計 1,000 GB。高速款依商家標示的讀取速度或記憶體傳輸速率排序，未計入耐用度與延遲。"}
               </p>
               <p>
@@ -673,6 +774,7 @@ export default function Home() {
                 <div className="comparison" key={p.id}>
                   <b>{p.title}</b>
                   <small>{p.name}</small>
+                  {p.power && <p className="chipline">{p.power.summary}</p>}
                   {p.memory && <p className="chipline">{p.memory.summary}</p>}
                   <p>
                     {m} {metric(p)}　{v} {value(p)}
@@ -735,6 +837,43 @@ export default function Home() {
                       "尚無可核對的同型號跑分。"
                     )}
                   </p>
+                )}
+                {panel.power && (
+                  <div className="memoryDetail">
+                    <b>{panel.power.summary}</b>
+                    <p>
+                      線材依
+                      {panel.power.moduleLabel ? (
+                        "通路品名"
+                      ) : panel.power.match ? (
+                        " SPL 規格"
+                      ) : panel.power.source ? (
+                        <a
+                          href={panel.power.source}
+                          target="_blank"
+                          rel="noreferrer"
+                        >
+                          型號規格 ↗
+                        </a>
+                      ) : (
+                        "現有資料無法判定"
+                      )}
+                      。全模組可拆下全部電源線，半模組有部分固定線，直出線為固定式。
+                    </p>
+                    {panel.power.match ? (
+                      <p>
+                        <a href={spl} target="_blank" rel="noreferrer">
+                          SPL’s PSU Tier List ↗
+                        </a>{" "}
+                        · {checkedPower}
+                        <br />
+                        {panel.power.match.model} · {panel.metric}W<br />
+                        代工廠依 SPL 的 ODM 欄位。購買前請核對實際版本。
+                      </p>
+                    ) : (
+                      <p>無法核對此版本與瓦數的 SPL 紀錄，未採用相近款分級。</p>
+                    )}
+                  </div>
                 )}
                 {panel.memory && (
                   <div className="memoryDetail">
