@@ -1,0 +1,647 @@
+{
+  "legend860:500": {
+    "name": "ADATA LEGEND 860 500GB SSD",
+    "score": 26415,
+    "path": "hdd-list/"
+  },
+  "legend860:1000": {
+    "name": "ADATA LEGEND 860 1TB SSD",
+    "score": 37653,
+    "path": "hdd-list/"
+  },
+  "legend860:2000": {
+    "name": "ADATA LEGEND 860 2TB SSD",
+    "score": 38704,
+    "path": "hdd-list/"
+  },
+  "legend900:512": {
+    "name": "ADATA LEGEND 900 512GB SSD",
+    "score": 31154,
+    "path": "hdd-list/"
+  },
+  "legend900:1000": {
+    "name": "ADATA LEGEND 900 1TB SSD",
+    "score": 39799,
+    "path": "hdd-list/"
+  },
+  "legend900:2000": {
+    "name": "ADATA LEGEND 900 2TB SSD",
+    "score": 44996,
+    "path": "hdd-list/"
+  },
+  "legend710:512": {
+    "name": "ADATA LEGEND 710 512GB SSD",
+    "score": 16568,
+    "path": "hdd-list/"
+  },
+  "legend710:1000": {
+    "name": "ADATA LEGEND 710 1TB SSD",
+    "score": 16843,
+    "path": "hdd-list/"
+  },
+  "legend710:2000": {
+    "name": "ADATA LEGEND 710 2TB SSD",
+    "score": 17030,
+    "path": "hdd-list/"
+  },
+  "fa200:1000": {
+    "name": "Acer FA200 1TB SSD",
+    "score": 38570,
+    "path": "hdd-list/"
+  },
+  "fa200:2000": {
+    "name": "Acer FA200 2TB SSD",
+    "score": 40470,
+    "path": "hdd-list/"
+  },
+  "fa200:4000": {
+    "name": "Acer FA200 4TB SSD",
+    "score": 36786,
+    "path": "hdd-list/"
+  },
+  "nv3:500": {
+    "name": "KINGSTON NV3 500GB SSD",
+    "score": 27934,
+    "path": "hdd-list/page7"
+  },
+  "nv3:1000": {
+    "name": "KINGSTON NV3 1TB SSD",
+    "score": 36874,
+    "path": "hdd-list/page7"
+  },
+  "nv3:2000": {
+    "name": "KINGSTON NV3 2TB SSD",
+    "score": 41165,
+    "path": "hdd-list/page7"
+  },
+  "nv3:4000": {
+    "name": "KINGSTON NV3 4TB SSD",
+    "score": 42595,
+    "path": "hdd-list/page7"
+  },
+  "kc3000:512": {
+    "name": "KINGSTON KC3000 512GB",
+    "score": 35300,
+    "path": "hdd-list/page7"
+  },
+  "kc3000:1000": {
+    "name": "KINGSTON KC3000 1TB",
+    "score": 43504,
+    "path": "hdd-list/page7"
+  },
+  "kc3000:2000": {
+    "name": "KINGSTON KC3000 2TB",
+    "score": 48746,
+    "path": "hdd-list/page7"
+  },
+  "kc3000:4000": {
+    "name": "KINGSTON KC3000 4TB",
+    "score": 51899,
+    "path": "hdd-list/page7"
+  },
+  "exceriabasic:1000": {
+    "name": "KIOXIA-EXCERIA BASIC SSD",
+    "score": 44945,
+    "path": "hdd-list/page8"
+  },
+  "exceriabasic:2000": {
+    "name": "KIOXIA-EXCERIA BASIC SSD",
+    "score": 51539,
+    "path": "hdd-list/page8"
+  },
+  "exceriag3:1000": {
+    "name": "KIOXIA-EXCERIA G3 SSD",
+    "score": 59881,
+    "path": "hdd-list/page8"
+  },
+  "exceriag3:2000": {
+    "name": "KIOXIA-EXCERIA G3 SSD",
+    "score": 68960,
+    "path": "hdd-list/page8"
+  },
+  "exceriaprog2:1000": {
+    "name": "KIOXIA-EXCERIA PRO G2 SSD",
+    "score": 75627,
+    "path": "hdd-list/page8"
+  },
+  "exceriaprog2:2000": {
+    "name": "KIOXIA-EXCERIA PRO G2 SSD",
+    "score": 92319,
+    "path": "hdd-list/page8"
+  },
+  "exceriaprog2:4000": {
+    "name": "KIOXIA-EXCERIA PRO G2 SSD",
+    "score": 90968,
+    "path": "hdd-list/page8"
+  },
+  "m470pro:1000": {
+    "name": "MSI M470 PRO 1TB",
+    "score": 35637,
+    "path": "hdd-list/page9"
+  },
+  "m470pro:2000": {
+    "name": "MSI M470 PRO 2TB",
+    "score": 39173,
+    "path": "hdd-list/page9"
+  },
+  "m480pro:1000": {
+    "name": "MSI M480 PRO 1TB",
+    "score": 44105,
+    "path": "hdd-list/page9"
+  },
+  "m480pro:2000": {
+    "name": "MSI M480 PRO 2TB",
+    "score": 49382,
+    "path": "hdd-list/page9"
+  },
+  "m480pro:4000": {
+    "name": "MSI M480 PRO 4TB",
+    "score": 51545,
+    "path": "hdd-list/page9"
+  },
+  "m560:1000": {
+    "name": "MSI M560 1TB",
+    "score": 59421,
+    "path": "hdd-list/page9"
+  },
+  "m560:2000": {
+    "name": "MSI M560 2TB",
+    "score": 64990,
+    "path": "hdd-list/page9"
+  },
+  "gm7:512": {
+    "name": "Predator SSD GM7 512GB",
+    "score": 36469,
+    "path": "hdd-list/page12"
+  },
+  "gm7:1000": {
+    "name": "Predator SSD GM7 1TB",
+    "score": 39538,
+    "path": "hdd-list/page12"
+  },
+  "gm7:2000": {
+    "name": "Predator SSD GM7 2TB",
+    "score": 41880,
+    "path": "hdd-list/page12"
+  },
+  "gm7:4000": {
+    "name": "Predator SSD GM7 4TB",
+    "score": 46235,
+    "path": "hdd-list/page12"
+  },
+  "gm9:1000": {
+    "name": "Predator SSD GM9 1TB",
+    "score": 67135,
+    "path": "hdd-list/page12"
+  },
+  "gm9:2000": {
+    "name": "Predator SSD GM9 2TB",
+    "score": 78815,
+    "path": "hdd-list/page12"
+  },
+  "gm9:4000": {
+    "name": "Predator SSD GM9 4TB",
+    "score": 62862,
+    "path": "hdd-list/page12"
+  },
+  "gm9000:1000": {
+    "name": "Predator SSD GM9000 1TB",
+    "score": 69899,
+    "path": "hdd-list/page12"
+  },
+  "gm9000:2000": {
+    "name": "Predator SSD GM9000 2TB",
+    "score": 58520,
+    "path": "hdd-list/page12"
+  },
+  "gm9000:4000": {
+    "name": "Predator SSD GM9000 4TB",
+    "score": 84627,
+    "path": "hdd-list/page12"
+  },
+  "9100pro:1000": {
+    "name": "Samsung 9100 PRO 1TB SSD",
+    "score": 79871,
+    "path": "hdd-list/page13"
+  },
+  "9100pro:2000": {
+    "name": "Samsung 9100 PRO 2TB SSD",
+    "score": 83712,
+    "path": "hdd-list/page13"
+  },
+  "9100pro:4000": {
+    "name": "Samsung 9100 PRO 4TB SSD",
+    "score": 84688,
+    "path": "hdd-list/page13"
+  },
+  "9100pro:8000": {
+    "name": "Samsung SSD 9100 PRO 8TB",
+    "score": 82615,
+    "path": "hdd-list/page14"
+  },
+  "990pro:1000": {
+    "name": "Samsung 990 Pro PM9F1 1TB SSD",
+    "score": 47727,
+    "path": "hdd-list/page13"
+  },
+  "990pro:2000": {
+    "name": "Samsung 990 Pro PM9F1 2TB SSD",
+    "score": 48884,
+    "path": "hdd-list/page13"
+  },
+  "990pro:4000": {
+    "name": "Samsung 990 Pro PM9F1 4TB SSD",
+    "score": 50294,
+    "path": "hdd-list/page13"
+  },
+  "990evoplus:1000": {
+    "name": "Samsung SSD 990 EVO Plus 1TB",
+    "score": 38692,
+    "path": "hdd-list/page14"
+  },
+  "990evoplus:2000": {
+    "name": "Samsung SSD 990 EVO Plus 2TB",
+    "score": 40464,
+    "path": "hdd-list/page14"
+  },
+  "990evoplus:4000": {
+    "name": "Samsung SSD 990 EVO Plus 4TB",
+    "score": 42307,
+    "path": "hdd-list/page14"
+  },
+  "sn8100:1000": {
+    "name": "WD BLACK SN8100 1000GB",
+    "score": 82576,
+    "path": "hdd-list/page19"
+  },
+  "sn8100:2000": {
+    "name": "WD BLACK SN8100 2000GB",
+    "score": 87788,
+    "path": "hdd-list/page19"
+  },
+  "sn8100:4000": {
+    "name": "WD BLACK SN8100 4000GB",
+    "score": 91911,
+    "path": "hdd-list/page19"
+  },
+  "sn8100:8000": {
+    "name": "WD BLACK SN8100 8000GB",
+    "score": 59264,
+    "path": "hdd-list/page19"
+  },
+  "sn850x:1000": {
+    "name": "WD BLACK SN850X 1TB",
+    "score": 46468,
+    "path": "hdd-list/page19"
+  },
+  "sn850x:2000": {
+    "name": "WD BLACK SN850X 2000GB",
+    "score": 51133,
+    "path": "hdd-list/page19"
+  },
+  "sn850x:4000": {
+    "name": "WD BLACK SN850X 4TB",
+    "score": 51280,
+    "path": "hdd-list/page19"
+  },
+  "sn850x:8000": {
+    "name": "WD BLACK SN850X 8000GB",
+    "score": 49791,
+    "path": "hdd-list/page19"
+  },
+  "sn5100:500": {
+    "name": "WD Blue SN5100 500GB",
+    "score": 36092,
+    "path": "hdd-list/page19"
+  },
+  "sn5100:1000": {
+    "name": "WD Blue SN5100 1TB",
+    "score": 44562,
+    "path": "hdd-list/page19"
+  },
+  "sn5100:2000": {
+    "name": "WD Blue SN5100 2TB",
+    "score": 49948,
+    "path": "hdd-list/page19"
+  },
+  "sn5100:4000": {
+    "name": "WD Blue SN5100 4TB",
+    "score": 53387,
+    "path": "hdd-list/page19"
+  },
+  "ti600:500": {
+    "name": "ZHITAI Ti600 500GB",
+    "score": 30210,
+    "path": "hdd-list/page21"
+  },
+  "ti600:1000": {
+    "name": "ZHITAI Ti600 1TB",
+    "score": 43209,
+    "path": "hdd-list/page21"
+  },
+  "ti600:2000": {
+    "name": "ZHITAI Ti600 2TB",
+    "score": 45880,
+    "path": "hdd-list/page21"
+  },
+  "tiplus7100s:1000": {
+    "name": "ZHITAI TiPlus7100s 1TB",
+    "score": 50460,
+    "path": "hdd-list/page21"
+  },
+  "tiplus7100s:2000": {
+    "name": "ZHITAI TiPlus7100s 2TB",
+    "score": 52348,
+    "path": "hdd-list/page21"
+  },
+  "tiplus9100:1000": {
+    "name": "ZHITAI TiPlus9100 1TB",
+    "score": 75696,
+    "path": "hdd-list/page21"
+  },
+  "tipro9000:1000": {
+    "name": "ZHITAI TiPro9000 1TB",
+    "score": 74191,
+    "path": "hdd-list/page21"
+  },
+  "tipro9000:2000": {
+    "name": "ZHITAI TiPro9000 2TB",
+    "score": 57629,
+    "path": "hdd-list/page21"
+  },
+  "tipro9000:4000": {
+    "name": "ZHITAI TiPro9000 4TB",
+    "score": 90816,
+    "path": "hdd-list/page21"
+  },
+  "mars980blade:1000": {
+    "name": "XPG MARS 980 BLADE",
+    "score": 77937,
+    "path": "hdd-list/page21"
+  },
+  "mars980blade:2000": {
+    "name": "XPG MARS 980 BLADE",
+    "score": 86080,
+    "path": "hdd-list/page21"
+  },
+  "mars980blade:4000": {
+    "name": "XPG MARS 980 BLADE",
+    "score": 74907,
+    "path": "hdd-list/page21"
+  },
+  "小翼e7:500": {
+    "name": "ZHITAI XIAOYI e7 500GB",
+    "score": 37597,
+    "path": "hdd-list/page21"
+  },
+  "小翼e7:1000": {
+    "name": "ZHITAI XIAOYI e7 1TB",
+    "score": 42462,
+    "path": "hdd-list/page21"
+  },
+  "9100pro:1000hs": {
+    "name": "Samsung SSD 9100 PRO with Heatsink 1TB",
+    "score": 75887,
+    "path": "hdd-list/page14"
+  },
+  "9100pro:2000hs": {
+    "name": "Samsung SSD 9100 PRO with Heatsink 2TB",
+    "score": 78853,
+    "path": "hdd-list/page14"
+  },
+  "9100pro:4000hs": {
+    "name": "Samsung SSD 9100 PRO with Heatsink 4TB",
+    "score": 81039,
+    "path": "hdd-list/page14"
+  },
+  "9100pro:8000hs": {
+    "name": "Samsung SSD 9100 PRO with Heatsink 8TB",
+    "score": 81079,
+    "path": "hdd-list/page14"
+  },
+  "990pro:1000hs": {
+    "name": "Samsung 990 PRO PM9F1 with Heatsink 1TB SSD",
+    "score": 47578,
+    "path": "hdd-list/page13"
+  },
+  "990pro:2000hs": {
+    "name": "Samsung 990 PRO PM9F1 with Heatsink 2TB SSD",
+    "score": 46698,
+    "path": "hdd-list/page13"
+  },
+  "990pro:4000hs": {
+    "name": "Samsung 990 PRO PM9F1 with Heatsink 4TB SSD",
+    "score": 48610,
+    "path": "hdd-list/page13"
+  },
+  "sn850x:1000hs": {
+    "name": "WD BLACK SN850X HS 1000GB",
+    "score": 45211,
+    "path": "hdd-list/page19"
+  },
+  "sn850x:2000hs": {
+    "name": "WD BLACK SN850X HS 2000GB",
+    "score": 50256,
+    "path": "hdd-list/page19"
+  },
+  "sn850x:4000hs": {
+    "name": "WD BLACK SN850X HS 4000GB",
+    "score": 50610,
+    "path": "hdd-list/page19"
+  },
+  "sn850x:8000hs": {
+    "name": "WD BLACK SN850X HS 8000GB",
+    "score": 51975,
+    "path": "hdd-list/page19"
+  },
+  "sn8100:1000hs": {
+    "name": "WD BLACK SN8100 HS 1000GB",
+    "score": 72260,
+    "path": "hdd-list/page19"
+  },
+  "sn8100:2000hs": {
+    "name": "WD BLACK SN8100 HS 2000GB",
+    "score": 86439,
+    "path": "hdd-list/page19"
+  },
+  "sn8100:4000hs": {
+    "name": "WD BLACK SN8100 HS 4000GB",
+    "score": 87874,
+    "path": "hdd-list/page19"
+  },
+  "t710:1000": {
+    "name": "CT1000T710SSD8",
+    "score": 79635,
+    "path": "drives/"
+  },
+  "t710:2000": {
+    "name": "CT2000T710SSD8",
+    "score": 80922,
+    "path": "drives/"
+  },
+  "t710:4000": {
+    "name": "CT4000T710SSD8",
+    "score": 84096,
+    "path": "drives/"
+  },
+  "t705:2000": {
+    "name": "Crucial T705 2TB SSD",
+    "score": 71937,
+    "path": "drives/"
+  },
+  "t705:4000": {
+    "name": "Crucial T705 4TB SSD",
+    "score": 76865,
+    "path": "drives/"
+  },
+  "t705:2000hs": {
+    "name": "Crucial T705 2TB SSD with heatsink",
+    "score": 71667,
+    "path": "drives/"
+  },
+  "t705:4000hs": {
+    "name": "Crucial T705 4TB SSD with heatsink",
+    "score": 72458,
+    "path": "drives/"
+  },
+  "p510:2000": {
+    "name": "CT2000P510SSD8",
+    "score": 60739,
+    "path": "drives/"
+  },
+  "p510:2000hs": {
+    "name": "CT2000P510SSD5",
+    "score": 57170,
+    "path": "drives/"
+  },
+  "gcpro:4000": {
+    "name": "TEAM T-FORCE GC PRO 4TB",
+    "score": 50435,
+    "path": "drives/"
+  },
+  "nv7400:1000": {
+    "name": "BIWIN NV7400 1TB",
+    "score": 42527,
+    "path": "drives/page2"
+  },
+  "nv7400:2000": {
+    "name": "BIWIN NV7400 2TB",
+    "score": 42935,
+    "path": "drives/"
+  },
+  "nv7400:4000": {
+    "name": "BIWIN NV7400 4TB",
+    "score": 50090,
+    "path": "drives/"
+  },
+  "p310:2000": {
+    "name": "CT2000P310SSD8",
+    "score": 47146,
+    "path": "drives/"
+  },
+  "p310:4000": {
+    "name": "CT4000P310SSD8",
+    "score": 49186,
+    "path": "drives/"
+  },
+  "t500:4000": {
+    "name": "Crucial T500 4TB SSD",
+    "score": 44868,
+    "path": "drives/"
+  },
+  "crasc930:2000": {
+    "name": "KLEVV CRAS C930 2TB SSD",
+    "score": 43735,
+    "path": "drives/"
+  },
+  "m350:1000": {
+    "name": "BIWIN M350 1000GB",
+    "score": 34878,
+    "path": "drives/page2"
+  },
+  "m350:2000": {
+    "name": "BIWIN M350 2000GB",
+    "score": 35862,
+    "path": "drives/page2"
+  },
+  "m350:4000": {
+    "name": "BIWIN M350 4000GB",
+    "score": 37275,
+    "path": "drives/page2"
+  },
+  "s70blade:512": {
+    "name": "XPG GAMMIX S70 BLADE 512GB",
+    "score": 31302,
+    "path": "drives/page3"
+  },
+  "s70blade:1000": {
+    "name": "XPG GAMMIX S70 BLADE 1TB",
+    "score": 42561,
+    "path": "drives/page2"
+  },
+  "s70blade:2000": {
+    "name": "XPG GAMMIX S70 BLADE 2TB",
+    "score": 47032,
+    "path": "drives/"
+  },
+  "s70blade:4000": {
+    "name": "XPG GAMMIX S70 BLADE 4TB",
+    "score": 48977,
+    "path": "drives/"
+  },
+  "nv3sm:500": {
+    "name": "KINGSTON SNV3SM3500G",
+    "score": 27261,
+    "path": "drives/page3"
+  },
+  "nv3sm:1000": {
+    "name": "KINGSTON SNV3SM31T0",
+    "score": 30188,
+    "path": "drives/page3"
+  },
+  "nv3sm:2000": {
+    "name": "KINGSTON SNV3SM32T0",
+    "score": 34279,
+    "path": "drives/page2"
+  },
+  "mp600mini:1000": {
+    "name": "Corsair MP600 MINI",
+    "score": 31338,
+    "path": "hdd.php?hdd=Corsair+MP600+MINI&id=35947"
+  },
+  "mp600mini:2000": {
+    "name": "Corsair MP600 MINI",
+    "score": 33735,
+    "path": "hdd.php?hdd=Corsair+MP600+MINI&id=39474"
+  },
+  "mp600micro:1000": {
+    "name": "Corsair MP600 MICRO",
+    "score": 29130,
+    "path": "hdd.php?hdd=Corsair+MP600+MICRO&id=37782"
+  },
+  "e100:2000": {
+    "name": "CT2000E100SSD8",
+    "score": 32781,
+    "path": "drives/page2"
+  },
+  "nv3500:512": {
+    "name": "BIWIN NV3500 512GB",
+    "score": 20526,
+    "path": "drives/page4"
+  },
+  "nv3500:1000": {
+    "name": "BIWIN NV3500 1TB",
+    "score": 22687,
+    "path": "drives/page4"
+  },
+  "nv3500:2000": {
+    "name": "BIWIN NV3500 2TB",
+    "score": 21091,
+    "path": "drives/page4"
+  },
+  "ti600:4000": {
+    "name": "ZHITAI Ti600 4TB",
+    "score": 49068,
+    "path": "hdd.php?hdd=ZHITAI+Ti600+4TB"
+  }
+}

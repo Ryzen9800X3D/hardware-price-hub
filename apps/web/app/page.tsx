@@ -1,5 +1,6 @@
 "use client";
 
+import { diskList } from "../lib/disk";
 import { checked, lists } from "../lib/bench";
 import { useState, useMemo, useEffect, useRef } from "react";
 import {
@@ -49,7 +50,8 @@ const icons = {
   psu: Zap,
 };
 const tabs = Object.keys(categories) as Cat[];
-const metric = (p: Part) => (p.metric ? fmt(p.metric) + p.unit : "—");
+const metric = (p: Part) =>
+  p.metric ? fmt(p.metric) + p.unit + (p.disk?.reference ? " 參考" : "") : "—";
 const value = (p: Part) =>
   p.value ? (p.bench ? "" : "$") + fmt(p.value) : "—";
 const base = process.env.NEXT_PUBLIC_BASE_PATH || "";
@@ -85,6 +87,7 @@ export default function Home() {
     [group, setGroup] = useState(""),
     [budget, setBudget] = useState(""),
     [query, setQuery] = useState(""),
+    [capacity, setCapacity] = useState(""),
     [order, sort] = useState("rank"),
     [limit, show] = useState(12);
   const [fav, save] = useState<string[]>([]),
@@ -127,6 +130,7 @@ export default function Home() {
     return items
       .filter(
         (p) =>
+          (!capacity || p.amount === Number(capacity)) &&
           (!maker || p.memory?.vendor === maker) &&
           (!cache || p.memory?.cache === cache) &&
           (!kind || p.memory?.type === kind) &&
@@ -138,11 +142,13 @@ export default function Home() {
         (a, b) =>
           (order === "rank"
             ? b.rank - a.rank
-            : order === "metric"
-              ? b.metric - a.metric
-              : 0) || a.price - b.price,
+            : order === "diskValue"
+              ? b.diskValue - a.diskValue
+              : order === "metric"
+                ? b.metric - a.metric
+                : 0) || a.price - b.price,
       );
-  }, [items, group, budget, query, order, maker, cache, kind]);
+  }, [items, group, budget, query, order, maker, cache, kind, capacity]);
   const cards = useMemo(() => picks(cat, rows), [cat, rows]);
   const max = Math.max(...rows.map((p) => p.metric), 1);
   const [label, name, m, v, tip] = categories[cat];
@@ -150,6 +156,7 @@ export default function Home() {
     setBudget("");
     setGroup("");
     setMaker("");
+    setCapacity("");
     setCache("");
     setKind("");
     setQuery("");
@@ -249,12 +256,26 @@ export default function Home() {
               <span>選購指南</span>
             </h1>
             <p>{tip}</p>
-            {(cat === "cpu" || cat === "gpu") && (
+            {(cat === "cpu" || cat === "gpu" || cat === "ssd") && (
               <small className="benchsource">
                 PassMark {m} · {checked} 查核 ·{" "}
                 {rows.filter((p) => p.benchmark).length}/{rows.length}{" "}
                 筆有分數　
-                {cat === "gpu" ? (
+                {cat === "ssd" && (
+                  <>
+                    含 {rows.filter((p) => p.disk?.reference).length}{" "}
+                    筆版本或少量樣本參考　
+                  </>
+                )}
+                {cat === "ssd" ? (
+                  <a
+                    href={diskList + "hdd-list/"}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    SSD 來源 ↗
+                  </a>
+                ) : cat === "gpu" ? (
                   <a href={lists.gpu} target="_blank" rel="noreferrer">
                     GPU 來源 ↗
                   </a>
@@ -336,6 +357,28 @@ export default function Home() {
         {(cat === "ssd" || cat === "ram") && (
           <section className="chips">
             <div>
+              {cat === "ssd" && (
+                <label>
+                  容量
+                  <select
+                    value={capacity}
+                    onChange={(e) => {
+                      setCapacity(e.target.value);
+                      show(12);
+                    }}
+                  >
+                    <option value="">全部容量</option>
+                    {Array.from(new Set(items.map((p) => p.amount)))
+                      .filter(Boolean)
+                      .sort((a, b) => a - b)
+                      .map((gb) => (
+                        <option key={gb} value={gb}>
+                          {gb % 1000 === 0 ? gb / 1000 + " TB" : gb + " GB"}
+                        </option>
+                      ))}
+                  </select>
+                </label>
+              )}
               {(
                 [
                   {
@@ -478,6 +521,9 @@ export default function Home() {
                   <option value="rank">
                     {rows[0].bench ? "性價比優先" : v + "最低"}
                   </option>
+                  {cat === "ssd" && (
+                    <option value="diskValue">每千元跑分最高</option>
+                  )}
                   <option value="metric">{m}最高</option>
                   <option value="price">價格最低</option>
                 </select>
@@ -511,6 +557,11 @@ export default function Home() {
                   <div className="metric">
                     <small>{m} </small>
                     {metric(p)}
+                    {p.disk && (
+                      <small style={{ display: "block" }}>
+                        每千元 {fmt(p.diskValue)} 分
+                      </small>
+                    )}
                     {p.metric > 0 && (
                       <div>
                         <i style={{ width: (p.metric / max) * 100 + "%" }} />
@@ -582,9 +633,11 @@ export default function Home() {
               <p>
                 {cat === "cpu" || cat === "gpu"
                   ? "主流性價比限至少 6 核 CPU 或 8 GB 顯存 GPU，無符合跑分的選項時放寬門檻。排行榜則列出全部符合篩選的商品。CPU 採 PassMark CPU Mark，GPU 採 G3D Mark，兩者分開排名。依查核日的公開型號平均分數除以單買最低價，再乘 1,000。無對應分數者不參與跑分與性價比首選。樣本、驅動與測試平台會影響分數，無法直接換算遊戲幀率。"
-                  : cat === "psu"
-                    ? "主流款取至少 750W 且標示金牌與 ATX 3.1 的低價選項，高瓦數款取至少 1000W 的全模組低價款。每瓦價格僅衡量功率成本。"
-                    : "每 GB 價格以最低單買價除以標示容量，1 TB 計 1,000 GB。高速款依商家標示的讀取速度或記憶體傳輸速率排序，未計入耐用度與延遲。"}
+                  : cat === "ssd"
+                    ? "PassMark Disk Rating 是綜合儲存效能分數，越高越好。每千元跑分以分數乘 1,000 再除以單買價。標示參考的是同容量的其他或合併版本，或樣本較少的結果，僅供排序對照，不列入跑分首選。缺分仍可比較每 GB 價格。"
+                    : cat === "psu"
+                      ? "主流款取至少 750W 且標示金牌與 ATX 3.1 的低價選項，高瓦數款取至少 1000W 的全模組低價款。每瓦價格僅衡量功率成本。"
+                      : "每 GB 價格以最低單買價除以標示容量，1 TB 計 1,000 GB。高速款依商家標示的讀取速度或記憶體傳輸速率排序，未計入耐用度與延遲。"}
               </p>
               <p>
                 {cat === "cpu"
@@ -646,7 +699,7 @@ export default function Home() {
                 <Art p={panel} />
                 <h2>{panel.title}</h2>
                 <p>{panel.name}</p>
-                {panel.bench && (
+                {(panel.bench || panel.cat === "ssd") && (
                   <p className="benchsource">
                     {panel.benchmark ? (
                       <>
@@ -657,8 +710,17 @@ export default function Home() {
                         >
                           PassMark · {panel.benchmark.name} ↗
                         </a>
-                        　{checked}{" "}
-                        查核。型號平均值，實際板卡、散熱及外接頻寬會影響結果。
+                        　{checked} 查核。
+                        {panel.disk ? (
+                          <>
+                            {panel.disk.reference
+                              ? "同容量參考值，可能合併版本或樣本數偏少。"
+                              : "依型號與容量對照。"}
+                            每千元 {fmt(panel.diskValue)} 分。{panel.spec}
+                          </>
+                        ) : (
+                          "型號平均值，實際板卡、散熱及外接頻寬會影響結果。"
+                        )}
                         {panel.board && (
                           <a
                             href={panel.board.url}

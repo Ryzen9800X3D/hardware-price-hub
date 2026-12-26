@@ -1,3 +1,4 @@
+import { diskMark } from "./disk";
 import { memoryInfo } from "./memory";
 import { lookup, boardMemory, cpValue } from "./bench";
 
@@ -19,9 +20,9 @@ export const categories = {
   ssd: [
     "SSD",
     "固態硬碟",
-    "標示讀速",
+    "Disk Rating",
     "每 GB 價格",
-    "以容量單價挑選，頻繁搬移大檔案再看讀寫速度。注意插槽與長度。",
+    "比較同容量的綜合跑分與每 GB 價格。讀寫速度採商家標示，購買前請確認插槽與尺寸。",
   ],
   ram: [
     "RAM",
@@ -110,10 +111,19 @@ export function describe(p: Raw) {
       s.match(/Gen\s*\d/i)?.[0] ||
       (/PCIe 4/i.test(s) ? "Gen4" : /SATA/i.test(s) ? "SATA" : "NVMe");
     metric = Number(s.match(/讀(?:取)?[: ]*(\d+)/)?.[1] || 0);
-    unit = " MB/s";
+    const write = s.match(/寫(?:入)?[: ]*(\d+)/)?.[1];
+    const speeds = metric
+      ? "讀 " + fmt(metric) + (write ? " / 寫 " + fmt(+write) : "") + " MB/s"
+      : "";
+    title = title
+      .replace("宏�痋aAcer", "Acer")
+      .split(/Gen[345]|PCIe|讀/)[0]
+      .trim();
+
     spec = [
       group,
       gb + " GB",
+      speeds,
       s.match(/[QT]LC/i)?.[0],
       s.match(/22(?:30|42|80)/)?.[0],
     ]
@@ -161,8 +171,9 @@ export function describe(p: Raw) {
   }
   const memory = memoryInfo(cat, s);
   const bench = cat === "cpu" || cat === "gpu";
-  const benchmark = bench ? lookup(cat, title, amount) : null;
-  if (bench) metric = benchmark?.score || 0;
+  const disk = cat === "ssd" ? diskMark(s, gb) : null;
+  const benchmark = disk ?? (bench ? lookup(cat, title, amount) : null);
+  if (bench || cat === "ssd") metric = benchmark?.score || 0;
   const value = bench
     ? cpValue(metric, price) || 0
     : amount
@@ -181,6 +192,8 @@ export function describe(p: Raw) {
     image,
     bench,
     benchmark,
+    disk,
+    diskValue: disk ? cpValue(metric, price) : 0,
     board,
     rank,
     value,
@@ -257,17 +270,25 @@ export function picks(cat: Cat, rows: Part[]) {
     );
     pick("省預算", low, (p) => p.metric + "W，先確認整機瓦數需求");
   } else {
-    pick("容量最划算", value, unit);
-    pick(
-      cat === "ssd" ? "高速讀取" : "高速記憶體",
-      fast,
-      (p) => fmt(p.metric) + p.unit + "，依商家標示",
-    );
-    pick(
-      cat === "ssd" ? "1TB 入門" : "32GB 入門",
-      (p) => (p.amount === (cat === "ssd" ? 1000 : 32) ? low(p) : 0),
-      unit,
-    );
+    if (cat === "ssd") {
+      pick(
+        "綜合效能首選",
+        (p) => (p.disk?.reference ? 0 : p.metric),
+        (p) => "Disk Rating " + fmt(p.metric),
+      );
+      pick(
+        "跑分性價比",
+        (p) => (p.disk?.reference ? 0 : p.diskValue),
+        (p) => "每千元 " + fmt(p.diskValue) + " 分",
+      );
+      pick("容量最划算", value, unit);
+      if (result.length < 3)
+        pick("1TB 入門", (p) => (p.amount === 1000 ? low(p) : 0), unit);
+    } else {
+      pick("容量最划算", value, unit);
+      pick("高速記憶體", fast, (p) => fmt(p.metric) + p.unit + "，依商家標示");
+      pick("32GB 入門", (p) => (p.amount === 32 ? low(p) : 0), unit);
+    }
   }
   if (result.length < 3)
     pick("低價選擇", low, (p) => "單買價 " + money(p.price));

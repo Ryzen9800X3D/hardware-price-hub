@@ -25,3 +25,16 @@ for (const file of process.argv.slice(2)) {
     if (["cpu", "gpu"].includes(p.cat))
       assert.ok(describe(p).benchmark, p.name);
 }
+import { diskMark } from "./lib/disk";
+assert.equal(diskMark("NV3SM 1TB", 1000)?.name, "KINGSTON SNV3SM31T0");
+assert.equal(diskMark("NV3 1TB", 1000)?.name, "KINGSTON NV3 1TB SSD");
+assert.equal(diskMark("Ti600s 1024G", 1024), null);
+assert.equal(diskMark("TiPlus 9100 4TB", 4000), null);
+assert.equal(diskMark("LEGEND 900 PRO 1TB", 1000), null);
+assert.equal(diskMark("M470PRO 1TB", 1000)?.name, "MSI M470 PRO 1TB");
+assert.equal(diskMark("Ti600 4TB", 4000)?.reference, true);
+assert.equal(diskMark("T710 1TB 含散熱片", 1000)?.reference, true);
+assert.notEqual(
+  diskMark("9100 PRO 2TB 含散熱片", 2000)?.score,
+  diskMark("9100 PRO 2TB", 2000)?.score,
+);
