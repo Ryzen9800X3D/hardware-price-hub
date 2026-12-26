@@ -1,5 +1,6 @@
 "use client";
 
+import { checked, lists } from "../lib/bench";
 import { useState, useMemo, useEffect, useRef } from "react";
 import {
   Cpu,
@@ -248,6 +249,28 @@ export default function Home() {
               <span>選購指南</span>
             </h1>
             <p>{tip}</p>
+            {(cat === "cpu" || cat === "gpu") && (
+              <small className="benchsource">
+                PassMark {m} · {checked} 查核 ·{" "}
+                {rows.filter((p) => p.benchmark).length}/{rows.length}{" "}
+                筆有分數　
+                {cat === "gpu" ? (
+                  <a href={lists.gpu} target="_blank" rel="noreferrer">
+                    GPU 來源 ↗
+                  </a>
+                ) : (
+                  <>
+                    <a href={lists.amd} target="_blank" rel="noreferrer">
+                      AMD ↗
+                    </a>
+                    　
+                    <a href={lists.intel} target="_blank" rel="noreferrer">
+                      Intel ↗
+                    </a>
+                  </>
+                )}
+              </small>
+            )}
           </div>
           <div className="stamp">
             <Clock3 />
@@ -522,7 +545,7 @@ export default function Home() {
           </>
         )}
         <footer>
-          RigScope　·　商品圖為類別示意，價格以通路結帳為準。估分缺漏以「—」表示。
+          RigScope　·　商品圖為類別示意，價格以通路結帳為準。分數缺漏以「—」表示。
         </footer>
       </main>
       {compare.length > 0 && (
@@ -558,7 +581,7 @@ export default function Home() {
               </p>
               <p>
                 {cat === "cpu" || cat === "gpu"
-                  ? "主流性價比限至少 6 核 CPU 或 8 GB 顯存 GPU，無符合估分的選項時放寬門檻。排行榜則列出全部符合篩選的商品。CPU 採 Cinebench R23 多核、GPU 採 3DMark Time Spy 圖形分數。以站內型號表的概略估值除以最低價，再乘 1,000。未收錄的型號不列入效能與性價比首選。估分無法預測特定遊戲幀率。"
+                  ? "主流性價比限至少 6 核 CPU 或 8 GB 顯存 GPU，無符合跑分的選項時放寬門檻。排行榜則列出全部符合篩選的商品。CPU 採 PassMark CPU Mark，GPU 採 G3D Mark，兩者分開排名。依查核日的公開型號平均分數除以單買最低價，再乘 1,000。無對應分數者不參與跑分與性價比首選。樣本、驅動與測試平台會影響分數，無法直接換算遊戲幀率。"
                   : cat === "psu"
                     ? "主流款取至少 750W 且標示金牌與 ATX 3.1 的低價選項，高瓦數款取至少 1000W 的全模組低價款。每瓦價格僅衡量功率成本。"
                     : "每 GB 價格以最低單買價除以標示容量，1 TB 計 1,000 GB。高速款依商家標示的讀取速度或記憶體傳輸速率排序，未計入耐用度與延遲。"}
@@ -623,6 +646,34 @@ export default function Home() {
                 <Art p={panel} />
                 <h2>{panel.title}</h2>
                 <p>{panel.name}</p>
+                {panel.bench && (
+                  <p className="benchsource">
+                    {panel.benchmark ? (
+                      <>
+                        <a
+                          href={panel.benchmark.url}
+                          target="_blank"
+                          rel="noreferrer"
+                        >
+                          PassMark · {panel.benchmark.name} ↗
+                        </a>
+                        　{checked}{" "}
+                        查核。型號平均值，實際板卡、散熱及外接頻寬會影響結果。
+                        {panel.board && (
+                          <a
+                            href={panel.board.url}
+                            target="_blank"
+                            rel="noreferrer"
+                          >
+                            顯存規格 ↗
+                          </a>
+                        )}
+                      </>
+                    ) : (
+                      "尚無可核對的同型號跑分。"
+                    )}
+                  </p>
+                )}
                 {panel.memory && (
                   <div className="memoryDetail">
                     <b>{panel.memory.summary}</b>

@@ -1,19 +1,19 @@
 import { memoryInfo } from "./memory";
-import { perfIndex, cpValue } from "./bench";
+import { lookup, boardMemory, cpValue } from "./bench";
 
 export const categories = {
   cpu: [
     "CPU",
     "處理器",
-    "多核估分",
-    "每千元估分",
-    "多工與轉檔可看多核分數，遊戲另列 X3D 選項。請先確認主機板腳位。",
+    "CPU Mark",
+    "每千元分數",
+    "CPU Mark 衡量綜合運算效能，遊戲另列 X3D 選項。請先確認主機板腳位。",
   ],
   gpu: [
     "GPU",
     "顯示卡",
-    "圖形估分",
-    "每千元估分",
+    "G3D Mark",
+    "每千元分數",
     "比較相同預算下的圖形效能，再確認顯存、卡長與供電需求。",
   ],
   ssd: [
@@ -66,6 +66,7 @@ export function describe(p: Raw) {
     amount = gb,
     image = 0;
   const { cat } = p;
+  let board: ReturnType<typeof boardMemory> = null;
   if (cat === "cpu") {
     title =
       s.match(
@@ -85,13 +86,17 @@ export function describe(p: Raw) {
     image = 2;
     const chip =
       s.match(
-        /(?:RTX|GTX|RX)\s*\d{4}(?:\s*(?:Ti Super|Ti|Super|XTX|XT|GRE))?|Arc\s*[AB]\d{3}/i,
+        /(?:RTX|GTX|RX)\s*\d{4}(?:\s*(?:Ti Super|Ti|Super|XTX|XT LP|XT|GRE|D v2|D\b))?|Arc\s*[AB]\d{3}/i,
       )?.[0] || "";
     title = chip
       .replace(/([A-Z])(\d{4})/, "$1 $2")
       .replace(/(\d)([A-Z])/, "$1 $2");
     group = /^RX/i.test(chip) ? "AMD" : /^Arc/i.test(chip) ? "Intel" : "NVIDIA";
     amount = Number(s.match(/(\d{1,2})G(?:B|\b)/i)?.[1] || 0);
+    if (!amount) {
+      board = boardMemory(s);
+      amount = board?.gb || 0;
+    }
     spec = [
       s.split(/\s|RTX|RX|GTX/i)[0],
       amount ? amount + " GB" : "",
@@ -156,7 +161,8 @@ export function describe(p: Raw) {
   }
   const memory = memoryInfo(cat, s);
   const bench = cat === "cpu" || cat === "gpu";
-  if (bench) metric = perfIndex(cat, title) || 0;
+  const benchmark = bench ? lookup(cat, title, amount) : null;
+  if (bench) metric = benchmark?.score || 0;
   const value = bench
     ? cpValue(metric, price) || 0
     : amount
@@ -174,6 +180,8 @@ export function describe(p: Raw) {
     amount,
     image,
     bench,
+    benchmark,
+    board,
     rank,
     value,
     memory,
@@ -229,9 +237,9 @@ export function picks(cat: Cat, rows: Part[]) {
         (p) => p.amount + " GB 顯存，適合大型素材",
       );
     pick(
-      cat === "cpu" ? "多核效能首選" : "圖形效能首選",
+      cat === "cpu" ? "綜合效能首選" : "圖形效能首選",
       fast,
-      (p) => categories[cat][2] + "約 " + fmt(p.metric),
+      (p) => categories[cat][2] + " " + fmt(p.metric),
     );
   } else if (cat === "psu") {
     pick(
