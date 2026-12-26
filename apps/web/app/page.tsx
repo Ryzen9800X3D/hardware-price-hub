@@ -113,7 +113,11 @@ export default function Home() {
       })
       .then((data) => {
         const parts: Part[] = data.products
-          .filter((p: Part) => tabs.includes(p.cat) && (p.a || p.b))
+          .filter(
+            (p: Part) =>
+              tabs.includes(p.cat) &&
+              (p.a || p.b || p.bundle?.a || p.bundle?.b),
+          )
           .map(describe);
         if (!parts.length) throw Error();
         setAll(parts);
@@ -577,63 +581,82 @@ export default function Home() {
           </div>
         ) : !rows.length ? (
           <div className="empty">
-            目前沒有符合條件的單買商品。
+            目前沒有符合條件的商品。
             <button onClick={reset}>清除篩選</button>
           </div>
         ) : (
           <>
-            <div className="heading">
-              <h2>
-                <Zap fill="currentColor" />
-                精選推薦
-              </h2>
-              <button onClick={() => open("method")}>
-                <Info />
-                推薦依據
-              </button>
-            </div>
-            <div className="cards">
-              {cards.map(({ p, label, reason }, i) => {
-                const Icon = [Trophy, cat === "cpu" ? Gamepad2 : Zap, Rocket][
-                  i
-                ];
-                return (
-                  <article key={p.id} className={"card tone" + i}>
-                    <button className="view" onClick={() => open(p)}>
-                      <Art p={p} />
-                      <strong>
-                        <Icon />
-                        {label}
-                      </strong>
-                      <h3>{p.title}</h3>
-                      <small>{p.spec}</small>
-                      {p.power && (
-                        <small className="powerLine">
-                          <b data-tier={p.power.tier[0]}>Tier {p.power.tier}</b>{" "}
-                          {p.power.modular} · {p.power.oem}
-                        </small>
-                      )}
-                      {p.memory && (
-                        <small className="chipline">{p.memory.summary}</small>
-                      )}
-                      <p>{reason}</p>
-                      <div className="cost">
-                        {money(p.price)}{" "}
-                        <span>
-                          {p.a === p.b
-                            ? "兩家同價"
-                            : p.price === p.a
-                              ? "原價屋"
-                              : "欣亞數位"}
-                        </span>
-                        <ArrowUpRight />
-                      </div>
-                    </button>
-                    {heart(p)}
-                  </article>
-                );
-              })}
-            </div>
+            {cards.length > 0 && (
+              <>
+                {" "}
+                <div className="heading">
+                  <h2>
+                    <Zap fill="currentColor" />
+                    精選推薦
+                  </h2>
+                  <button onClick={() => open("method")}>
+                    <Info />
+                    推薦依據
+                  </button>
+                </div>
+                <div className="cards">
+                  {cards.map(({ p, label, reason }, i) => {
+                    const Icon = [
+                      Trophy,
+                      cat === "cpu" ? Gamepad2 : Zap,
+                      Rocket,
+                    ][i];
+                    return (
+                      <article key={p.id} className={"card tone" + i}>
+                        <button className="view" onClick={() => open(p)}>
+                          <Art p={p} />
+                          <strong>
+                            <Icon />
+                            {label}
+                          </strong>
+                          <h3>{p.title}</h3>
+                          <small>{p.spec}</small>
+                          {p.power && (
+                            <small className="powerLine">
+                              <b data-tier={p.power.tier[0]}>
+                                Tier {p.power.tier}
+                              </b>{" "}
+                              {p.power.modular} · {p.power.oem}
+                            </small>
+                          )}
+                          {p.memory && (
+                            <small className="chipline">
+                              {p.memory.summary}
+                            </small>
+                          )}
+                          <p>{reason}</p>
+                          <div className="cost">
+                            {money(p.price)}{" "}
+                            <span>
+                              {p.bundleOnly
+                                ? "任搭價"
+                                : p.a === p.b
+                                  ? "兩家同價"
+                                  : p.price === p.a
+                                    ? "原價屋"
+                                    : "欣亞數位"}
+                            </span>
+                            <ArrowUpRight />
+                          </div>
+                        </button>
+                        {heart(p)}
+                      </article>
+                    );
+                  })}
+                </div>
+              </>
+            )}
+            {rows.some((p) => p.bundleOnly) && (
+              <p className="benchsource">
+                標示「任搭」的 CPU
+                須搭購，未計入單買推薦與每千元分數。點選型號查看通路報價。
+              </p>
+            )}
             <div className="heading">
               <h2>
                 <ChartNoAxesColumn />
@@ -672,60 +695,75 @@ export default function Home() {
                 <span>最低價</span>
                 <span />
               </div>
-              {rows.slice(0, limit).map((p, i) => (
-                <div className="row" key={p.id}>
-                  {toggle(p)}
-                  <button className="product" onClick={() => open(p)}>
-                    <span className="index">{i + 1}</span>
-                    <Art p={p} />
-                    <span>
-                      {p.title}
-                      <small>{p.spec}</small>
-                      {p.power && (
-                        <small className="powerLine">
-                          <b data-tier={p.power.tier[0]}>Tier {p.power.tier}</b>{" "}
-                          {p.power.modular} · {p.power.oem}
+              {rows
+                .slice(0, cat === "cpu" ? rows.length : limit)
+                .map((p, i) => (
+                  <div className="row" key={p.id}>
+                    {toggle(p)}
+                    <button className="product" onClick={() => open(p)}>
+                      <span className="index">{i + 1}</span>
+                      <Art p={p} />
+                      <span>
+                        {p.title}{" "}
+                        {p.bundleOnly && <b className="chipline">僅任搭</b>}
+                        <small>{p.spec}</small>
+                        {p.power && (
+                          <small className="powerLine">
+                            <b data-tier={p.power.tier[0]}>
+                              Tier {p.power.tier}
+                            </b>{" "}
+                            {p.power.modular} · {p.power.oem}
+                          </small>
+                        )}
+                        {p.memory && (
+                          <small className="chipline">{p.memory.summary}</small>
+                        )}
+                      </span>
+                    </button>
+                    <div className="metric">
+                      <small>{m} </small>
+                      {metric(p)}
+                      {p.disk && (
+                        <small style={{ display: "block" }}>
+                          每千元 {fmt(p.diskValue)} 分
                         </small>
                       )}
-                      {p.memory && (
-                        <small className="chipline">{p.memory.summary}</small>
+                      {p.metric > 0 && (
+                        <div>
+                          <i style={{ width: (p.metric / max) * 100 + "%" }} />
+                        </div>
                       )}
+                    </div>
+                    <div className="unit">
+                      <small>{v} </small>
+                      {value(p)}
+                    </div>
+                    <span className="shop">
+                      {p.bundleOnly && p.bundle.a
+                        ? "任搭 " + money(p.bundle.a)
+                        : money(p.a)}
                     </span>
-                  </button>
-                  <div className="metric">
-                    <small>{m} </small>
-                    {metric(p)}
-                    {p.disk && (
-                      <small style={{ display: "block" }}>
-                        每千元 {fmt(p.diskValue)} 分
+                    <span className="shop">
+                      {p.bundleOnly && p.bundle.b
+                        ? "任搭 " + money(p.bundle.b)
+                        : money(p.b)}
+                    </span>
+                    <button className="price" onClick={() => open(p)}>
+                      {money(p.price)}
+                      <small>
+                        {p.bundleOnly
+                          ? "任搭價"
+                          : p.a === p.b
+                            ? "兩家同價"
+                            : p.price === p.a
+                              ? "原價屋"
+                              : "欣亞數位"}
                       </small>
-                    )}
-                    {p.metric > 0 && (
-                      <div>
-                        <i style={{ width: (p.metric / max) * 100 + "%" }} />
-                      </div>
-                    )}
+                    </button>
+                    {heart(p)}
                   </div>
-                  <div className="unit">
-                    <small>{v} </small>
-                    {value(p)}
-                  </div>
-                  <span className="shop">{money(p.a)}</span>
-                  <span className="shop">{money(p.b)}</span>
-                  <button className="price" onClick={() => open(p)}>
-                    {money(p.price)}
-                    <small>
-                      {p.a === p.b
-                        ? "兩家同價"
-                        : p.price === p.a
-                          ? "原價屋"
-                          : "欣亞數位"}
-                    </small>
-                  </button>
-                  {heart(p)}
-                </div>
-              ))}
-              {rows.length > limit && (
+                ))}
+              {cat !== "cpu" && rows.length > limit && (
                 <button className="more" onClick={() => show(limit + 24)}>
                   顯示更多商品（尚有 {rows.length - limit} 款）
                 </button>
@@ -796,7 +834,11 @@ export default function Home() {
                 <div className="saved" key={p.id}>
                   <button onClick={() => open(p)}>
                     <Art p={p} />
-                    {p.title} <b>{money(p.price)}</b>
+                    {p.title}{" "}
+                    <b>
+                      {p.bundleOnly ? "任搭 " : ""}
+                      {money(p.price)}
+                    </b>
                     <ChevronRight />
                   </button>
                   {heart(p)}
@@ -817,18 +859,22 @@ export default function Home() {
                     {m} {metric(p)}　{v} {value(p)}
                   </p>
                   <strong>{money(p.price)}</strong>　
-                  {p.a === p.b
-                    ? "兩家同價"
-                    : p.price === p.a
-                      ? "原價屋"
-                      : "欣亞數位"}
+                  {p.bundleOnly
+                    ? "任搭價"
+                    : p.a === p.b
+                      ? "兩家同價"
+                      : p.price === p.a
+                        ? "原價屋"
+                        : "欣亞數位"}
                   　
-                  {p.price === Math.min(...selected.map((x) => x.price))
-                    ? "最低價"
-                    : "多 " +
-                      money(
-                        p.price - Math.min(...selected.map((x) => x.price)),
-                      )}
+                  {selected.some((x) => x.bundleOnly)
+                    ? null
+                    : p.price === Math.min(...selected.map((x) => x.price))
+                      ? "最低價"
+                      : "多 " +
+                        money(
+                          p.price - Math.min(...selected.map((x) => x.price)),
+                        )}
                 </div>
               ))}
             </>
@@ -845,7 +891,10 @@ export default function Home() {
                     {panel.listings.map((r) => (
                       <p key={r.id}>
                         {r.a && "原價屋 " + money(r.a)}{" "}
-                        {r.b && "欣亞 " + money(r.b)}　{r.name}
+                        {r.b && "欣亞 " + money(r.b)}
+                        {r.bundle?.a && "原價屋任搭 " + money(r.bundle.a)}
+                        {r.bundle?.b && "欣亞任搭 " + money(r.bundle.b)}　
+                        {r.name}
                       </p>
                     ))}
                   </details>
@@ -992,37 +1041,56 @@ export default function Home() {
                     </p>
                   </div>
                 )}
-                <div className="detail">
-                  <span>
-                    原價屋 <b>{money(panel.a)}</b>
-                  </span>
-                  <span>
-                    欣亞數位 <b>{money(panel.b)}</b>
-                  </span>
-                </div>
+                {panel.bundle && (
+                  <>
+                    <p>
+                      <b>任搭價</b>　須搭配其他商品購買，條件以通路結帳為準。
+                    </p>
+                    <div className="detail">
+                      <span>
+                        原價屋 <b>{money(panel.bundle.a)}</b>
+                      </span>
+                      <span>
+                        欣亞數位 <b>{money(panel.bundle.b)}</b>
+                      </span>
+                    </div>
+                  </>
+                )}
+                {!panel.bundleOnly && (
+                  <div className="detail">
+                    <span>
+                      原價屋 <b>{money(panel.a)}</b>
+                    </span>
+                    <span>
+                      欣亞數位 <b>{money(panel.b)}</b>
+                    </span>
+                  </div>
+                )}
                 <p>
                   {categories[panel.cat][2]}　{metric(panel)}　 ·　{" "}
                   {categories[panel.cat][3]}　{value(panel)}
                 </p>
                 <p>{categories[panel.cat][4]}</p>
-                <details>
-                  <summary>查看每日最低價紀錄</summary>
-                  {Array.from(
-                    new Set(
-                      [...panel.trend.a, ...panel.trend.b].map((t) => t[0]),
-                    ),
-                  )
-                    .sort()
-                    .reverse()
-                    .map((date) => (
-                      <p key={date}>
-                        {date}　原價屋{" "}
-                        {money(panel.trend.a.find((t) => t[0] === date)?.[1])}
-                        　欣亞{" "}
-                        {money(panel.trend.b.find((t) => t[0] === date)?.[1])}
-                      </p>
-                    ))}
-                </details>
+                {!panel.bundleOnly && (
+                  <details>
+                    <summary>查看每日最低價紀錄</summary>
+                    {Array.from(
+                      new Set(
+                        [...panel.trend.a, ...panel.trend.b].map((t) => t[0]),
+                      ),
+                    )
+                      .sort()
+                      .reverse()
+                      .map((date) => (
+                        <p key={date}>
+                          {date}　原價屋{" "}
+                          {money(panel.trend.a.find((t) => t[0] === date)?.[1])}
+                          　欣亞{" "}
+                          {money(panel.trend.b.find((t) => t[0] === date)?.[1])}
+                        </p>
+                      ))}
+                  </details>
+                )}
                 <div className="saved">
                   {heart(panel)}
                   {fav.includes(panel.id) ? "已收藏" : "加入收藏"}

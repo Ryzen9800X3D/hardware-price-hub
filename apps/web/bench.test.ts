@@ -64,3 +64,23 @@ assert.notEqual(
   sample("ram", "KLEVV 32GB DDR5-6000 CL30 CRAS V").title,
   sample("ram", "KLEVV 32GB DDR5-6000 CL30 BOLT V").title,
 );
+import { picks } from "./lib/guide";
+const conditional = describe({
+  id: "bundle",
+  name: "AMD Ryzen 7 9800X3D【8核/16緒】4.7G",
+  brand: "AMD",
+  cat: "cpu",
+  a: null,
+  b: null,
+  bundle: { a: 14950, b: null },
+  trend: { a: [], b: [] },
+});
+assert.equal(conditional.title, "AMD Ryzen 7 9800X3D");
+assert.equal(conditional.price, 14950);
+assert.equal(conditional.rank, 0);
+assert.ok(conditional.benchmark);
+assert.deepEqual(picks("cpu", [conditional]), []);
+const single = describe({ ...conditional, b: 16150 });
+assert.equal(single.price, 16150);
+assert.equal(single.bundleOnly, false);
+assert.ok(single.rank > 0);

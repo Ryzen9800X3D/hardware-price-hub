@@ -12,7 +12,7 @@ BASE = "https://www.coolpc.com.tw"
 # 品類關鍵字分類（用於 MVP 快速分類）
 CATEGORY_PATTERNS = {
     "gpu": [r"RTX\s*\d{4}", r"GTX\s*\d{4}", r"RX\s*\d{3,4}", r"Arc\s*A\d", r"顯示卡", r"顯卡"],
-    "cpu": [r"Ryzen\s*\d", r"Core\s*i[3579]", r"CPU", r"處理器"],
+    "cpu": [r"AMD R[3579]\s+\d{4}", r"Ryzen\s*\d", r"Core\s*i[3579]", r"CPU", r"處理器"],
     "mb": [r"主機板", r"B650", r"X670", r"Z790", r"B760", r"H610", r"X870", r"B850"],
     "ram": [r"DDR[45]", r"記憶體"],
     "ssd": [r"SSD", r"NVMe", r"M\.2", r"固態"],

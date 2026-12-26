@@ -15,9 +15,9 @@ SELECT id, raw_title, CASE
     THEN 'gpu'
   -- 處理器(1)：Ryzen 3/5/7/9＋型號、Core i3/5/7/9＋型號、Core Ultra 3/5/7/9＋型號、處理器
   -- 排除：散熱器(CORE 360)/發光線/AIO/筆電/整機(MSI PRO DP/CUBI/HP Pro)/配件
-  WHEN raw_title ~* 'Ryzen\s*[3579]\s*\d{4}|Core\s*i[3579][\s\-]?\d{4,5}|Core\s*Ultra\s*[3579]\s*\d{3}|處理器'
-       AND raw_title !~ '筆電|筆記型|電競筆電|遊戲主機|電競主機|桌上型|整機|套裝|DIY機|電腦主機|工作站|電競電腦|電腦|MacBook|Mac |iPad|平板|\d+\.?\d*吋|\d{3,4}(H|HK|HQ|HX|HS)[/\s,]|PC($|[^A-Za-z0-9])|機殼|U高|CPU高|空冷|散熱器|AGENT|量子|ROG\s*GR|Infinite|Vivobook|Zenbook|ExpertBook|Chromebook|ROG\s*Flow|Predator|Helios|Nitro|Legion|Strix\s*G\s|TUF\s*Gaming\s*[AF]\d|MSI\s*Edge|發光線|AIO|AM\d{3}|MSI\s*PRO\s*DP|CUBI|HP\s*Pro|Pro\s*SFF|WIN11|Win11|電供'
-       AND (raw_title !~ '風扇|支架|支撐架|連接線|傳輸線|線材|延長線|發光線|水冷|散熱|導管|塔散|Cooler' OR raw_title ~* 'Ryzen\s*[3579]|Core\s*i[3579]|Core\s*Ultra|處理器')
+  WHEN raw_title ~* '^[｛{]?AMD R[3579]\s+\d{4}|Ryzen\s*[3579]\s*\d{4}|Core\s*i[3579][\s\-]?\d{4,5}|Core\s*Ultra\s*[3579]\s*\d{3}|處理器'
+       AND replace(raw_title,'含散熱器','') !~ '筆電|筆記型|電競筆電|遊戲主機|電競主機|桌上型|整機|套裝|DIY機|電腦主機|工作站|電競電腦|電腦|MacBook|Mac |iPad|平板|\d+\.?\d*吋|\d{3,4}(H|HK|HQ|HX|HS)[/\s,]|PC($|[^A-Za-z0-9])|機殼|U高|CPU高|空冷|散熱器|AGENT|量子|ROG\s*GR|Infinite|Vivobook|Zenbook|ExpertBook|Chromebook|ROG\s*Flow|Predator|Helios|Nitro|Legion|Strix\s*G\s|TUF\s*Gaming\s*[AF]\d|MSI\s*Edge|發光線|AIO|AM\d{3}|MSI\s*PRO\s*DP|CUBI|HP\s*Pro|Pro\s*SFF|WIN11|Win11|電供'
+       AND (raw_title !~ '風扇|支架|支撐架|連接線|傳輸線|線材|延長線|發光線|水冷|散熱|導管|塔散|Cooler' OR raw_title ~* '^[｛{]?AMD R[3579]\s+\d{4}|Ryzen\s*[3579]|Core\s*i[3579]|Core\s*Ultra|處理器')
     THEN 'cpu'
   -- 主機板(3)：晶片組＋主機板型號（排除電源供應器 EB650、整機/筆電/組合包；注意「相電源」是主機板供電規格，不排除）
   WHEN raw_title ~* '主機板|B650|X670|Z790|B760|H610|X870|B850|Z890|B860|H810|A620|B550|X570|Z690|H670|B450'
@@ -67,7 +67,7 @@ SELECT id, category, CASE
   WHEN category = 'gpu' AND raw_title ~* 'Arc' THEN 'gpu/intel'
   WHEN category = 'gpu' AND raw_title ~* 'Quadro|專業|繪圖' THEN 'gpu/pro'
   -- CPU：AMD Ryzen、Intel Core、Core Ultra
-  WHEN category = 'cpu' AND raw_title ~* 'Ryzen' THEN 'cpu/amd-ryzen'
+  WHEN category = 'cpu' AND raw_title ~* 'Ryzen|AMD R[3579]\s+\d{4}' THEN 'cpu/amd-ryzen'
   WHEN category = 'cpu' AND raw_title ~* 'Core\s*Ultra' THEN 'cpu/intel-ultra'
   WHEN category = 'cpu' AND raw_title ~* 'Core\s*i[3579]' THEN 'cpu/intel-core'
   WHEN category = 'cpu' AND raw_title ~* 'Xeon' THEN 'cpu/xeon'

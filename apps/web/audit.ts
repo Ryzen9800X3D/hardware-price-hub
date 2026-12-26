@@ -16,6 +16,12 @@ for (const p of rows) {
     ids.add(id);
   }
   assert(Number.isFinite(p.price) && p.price > 0, p.name);
+  if (p.bundle) {
+    assert.equal(p.cat, "cpu");
+    for (const price of Object.values(p.bundle))
+      assert(price === null || (Number.isInteger(price) && price > 0));
+    if (p.bundleOnly) assert.equal(p.rank, 0);
+  }
   for (const store of ["a", "b"] as const) {
     const offers = (p.listings || [p])
       .map((r) => r[store])

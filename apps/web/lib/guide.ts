@@ -43,8 +43,15 @@ export const categories = {
 export type Cat = keyof typeof categories;
 type Raw = {
   id: string;
+  bundle?: { a: number | null; b: number | null };
   aliases?: string[];
-  listings?: { id: string; name: string; a: number | null; b: number | null }[];
+  listings?: {
+    bundle?: { a: number | null; b: number | null };
+    id: string;
+    name: string;
+    a: number | null;
+    b: number | null;
+  }[];
   cat: Cat;
   name: string;
   brand: string;
@@ -64,7 +71,9 @@ export function describe(p: Raw) {
   const raw = name.normalize("NFKC");
   const s = raw.replace(/[{}]/g, " ").replace(/\s+/g, " ").trim();
   const label = raw.split("}")[0].replace("{", " ").replace(/\s+/g, " ").trim();
-  const price = Math.min(p.a || Infinity, p.b || Infinity);
+  const bundleOnly = !!p.bundle && !p.a && !p.b;
+  const offers = bundleOnly ? p.bundle : p;
+  const price = Math.min(offers.a || Infinity, offers.b || Infinity);
   const cap = s.match(/(\d+)\s*(T|G)B?(?![a-z])/i);
   const gb = cap ? +cap[1] * (cap[2].toUpperCase() === "T" ? 1000 : 1) : 0;
   let title = s.split(/[【/(]/)[0].trim(),
@@ -86,9 +95,13 @@ export function describe(p: Raw) {
     image = /Intel|Core/i.test(title) ? 1 : 0;
     group = image ? "Intel" : "AMD";
     spec = [
-      s.match(/\d+核(?:\d+緒)?/)?.[0],
-      s.match(/\d\.\d+GHz/i)?.[0],
-      s.includes("無內顯") ? "無內顯" : s.includes("Tray") ? "散片" : "",
+      s.match(/\d+核(?:\/?\d+緒)?/)?.[0],
+      s.match(/\d\.\d+G(?:Hz)?/i)?.[0]?.replace(/G$/, "GHz"),
+      s.includes("無內顯")
+        ? "無內顯"
+        : s.includes("Tray") || s.includes("散裝")
+          ? "散片"
+          : "",
     ]
       .filter(Boolean)
       .join(" · ");
@@ -182,13 +195,16 @@ export function describe(p: Raw) {
   const benchmark = disk ?? (bench ? lookup(cat, title, amount) : null);
   if (bench || cat === "ssd") metric = benchmark?.score || 0;
   const value = bench
-    ? cpValue(metric, price) || 0
+    ? bundleOnly
+      ? 0
+      : cpValue(metric, price) || 0
     : amount
       ? price / amount
       : 0;
   const rank = value ? (bench ? value : 1 / value) : 0;
   return {
     ...p,
+    bundleOnly,
     name,
     price,
     title,
@@ -208,7 +224,8 @@ export function describe(p: Raw) {
     memory,
     power,
     search: norm(
-      (power?.summary || "") +
+      (p.bundle ? "任搭" : "") +
+        (power?.summary || "") +
         s +
         (p.listings?.map((r) => r.name).join(" ") || "") +
         p.brand +
@@ -228,7 +245,7 @@ export function picks(cat: Cat, rows: Part[]) {
     reason: (p: Part) => string,
   ) {
     const p = rows
-      .filter((p) => score(p) > 0 && !used.has(p.title))
+      .filter((p) => !p.bundleOnly && score(p) > 0 && !used.has(p.title))
       .sort((a, b) => score(b) - score(a) || a.price - b.price)[0];
     if (!p) return;
     used.add(p.title);

@@ -12,7 +12,7 @@ API_BASE = "https://gateway.sinya.com.tw"
 # 品類搜尋關鍵字（gateway API 用 keyword 搜尋）
 CATEGORY_KEYWORDS = {
     "gpu": ["RTX", "GTX", "RX 7", "RX 9", "RX7", "RX9", "Radeon", "顯示卡", "顯卡", "Arc A"],
-    "cpu": ["Ryzen", "Core i5", "Core i7", "Core i9", "Core Ultra"],
+    "cpu": ["Ryzen", "9800X3D", "Core i5", "Core i7", "Core i9", "Core Ultra"],
     "ram": ["DDR5", "DDR4"],
     "ssd": ["SSD", "NVMe"],
     "psu": ["電源供應器", "80 PLUS"],

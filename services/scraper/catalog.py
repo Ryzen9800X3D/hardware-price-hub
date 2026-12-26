@@ -10,12 +10,26 @@ EXCLUDE = re.compile(
 )
 
 
+def cpu_name(name):
+    return re.sub(r"^([｛{]?AMD )R([3579])\s+(?=\d{4})", r"\1Ryzen \2 ", name, flags=re.I)
+
+
+def ryzen_key(name):
+    s = cpu_name(name)
+    match = re.match(r"^[｛{]?AMD Ryzen\s*([3579])\s+(\d{4}[A-Z0-9]*)(?=[盒｝}【\s]|$)", s, re.I)
+    if match:
+        package = "mpk" if "MPK" in s.upper() else "tray" if re.search("散裝|無外盒|Tray", s, re.I) else "retail"
+        return (*match.groups(), package)
+
+
 def eligible(cat, name):
-    s = unicodedata.normalize("NFKC", name)
+    s = unicodedata.normalize("NFKC", cpu_name(name) if cat == "cpu" else name)
     # 去除 ~加送/送…~ 贈品片段（例：贈「行動電源」誤觸「行動」排除）
     s = re.sub(r"~[^~]*~", "", s)
     # 2.5吋 是 SATA SSD 常見尺寸，非筆電/螢幕吋數，避免被 \d+吋 誤排除
     s = s.replace("2.5吋", "2.5寸")
+    if cat == "cpu" and ryzen_key(s):
+        s = s.replace("含散熱器", "")
     if EXCLUDE.search(s):
         return False
     if cat == "cpu":
@@ -56,21 +70,30 @@ def consolidate(rows):
     by_id = {row["id"]: row for row in rows}
     if len(by_id) != len(rows):
         raise ValueError("重複的商品 ID")
-    for ids in GROUPS:
+    ryzen = {}
+    for row in rows:
+        if row["cat"] == "cpu" and (model := ryzen_key(row["name"])):
+            ryzen.setdefault(model, []).append(row["id"])
+    for ids in [*GROUPS, *(v for v in ryzen.values() if len(v)>1)]:
         group = [by_id[key] for key in ids if key in by_id]
         if not group:
             continue
         if len({r["cat"] for r in group}) != 1:
             raise ValueError(f"跨分類商品 {ids}")
+        if group[0]["cat"] == "cpu" and ryzen_key(group[0]["name"]):
+            group.sort(key=lambda r: (not (r["a"] or r["b"]), not (r["b"] or r.get("bundle", {}).get("b")), r["id"]))
         main = group[0]
         main["aliases"] = [key for key in ids if key != main["id"]]
         if len(group) == 1:
             continue
         main["listings"] = [
-            {k: r[k] for k in ("id", "name", "a", "b")} for r in group
+            {k: r[k] for k in ("id", "name", "a", "b", "bundle") if k in r} for r in group
         ]
         for key in ("a", "b", "promo"):
             main[key] = min((r[key] for r in group if r[key]), default=None)
+        if any(r.get("bundle") for r in group):
+            main["bundle"] = {k: min((r["bundle"][k] for r in group if r.get("bundle", {}).get(k)), default=None)
+                              for k in ("a", "b")}
         for store in ("a", "b"):
             days = {}
             for row in group:

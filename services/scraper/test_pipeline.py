@@ -23,11 +23,22 @@ class PipelineTest(TestCase):
             for merchant, price in (("coolpc", 20000), ("sinya", 19000)):
                 listing = upsert_listing(merchant, "華碩 RTX 5070 12G", "sku", "")
                 insert_price_snapshot(listing, price)
+            for merchant, title in [
+                ("coolpc", "｛AMD R7 9800X3D｝代理盒裝【8核/16緒】4.7G~任搭價~"),
+                ("sinya", "【任搭】AMD Ryzen7 9800X3D【8核16緒】(4.7GHz/120W)"),
+                ("sinya", "【任搭】AMD Ryzen7 9800X3D【8核16緒】+X870"),
+            ]:
+                listing = upsert_listing(merchant, title, title, "")
+                insert_price_snapshot(listing, 14950, "bundle")
             target = Path(folder) / "products.json"
             with patch.dict(os.environ, EXPORT_OUT=str(target)):
                 for _ in range(2):
                     publish(conn)
-                    product, = json.loads(target.read_text())["products"]
+                    cpu, product = json.loads(target.read_text())["products"]
+                    self.assertIn("9800X3D", cpu["name"])
+                    self.assertEqual(cpu["bundle"], {"a": 14950, "b": 14950})
+                    self.assertEqual((cpu["a"], cpu["b"]), (None, None))
+                    self.assertEqual(cpu["trend"], {"a": [], "b": []})
                     self.assertEqual((product["cat"], product["sub"]), ("gpu", "nvidia"))
                     self.assertEqual((product["a"], product["b"]), (20000, 19000))
                     self.assertEqual(product["trend"]["b"][0][1], 19000)
