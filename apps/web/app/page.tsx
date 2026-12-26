@@ -83,6 +83,7 @@ export default function Home() {
     [failure, fail] = useState(false);
   const [cat, setCat] = useState<Cat>("cpu"),
     [maker, setMaker] = useState(""),
+    [hmb, setHmb] = useState(""),
     [cache, setCache] = useState(""),
     [kind, setKind] = useState(""),
     [group, setGroup] = useState(""),
@@ -142,6 +143,7 @@ export default function Home() {
             )) &&
           (!capacity || p.amount === Number(capacity)) &&
           (!maker || p.memory?.vendor === maker) &&
+          (!hmb || p.memory?.hmb === hmb) &&
           (!cache || p.memory?.cache === cache) &&
           (!kind || p.memory?.type === kind) &&
           (!group || p.group === group) &&
@@ -168,6 +170,7 @@ export default function Home() {
     query,
     order,
     maker,
+    hmb,
     cache,
     kind,
     capacity,
@@ -182,6 +185,7 @@ export default function Home() {
     setCapacity("");
     setPowerFilters({ oem: "", modular: "", tier: "" });
     setCache("");
+    setHmb("");
     setKind("");
     setQuery("");
     sort(cat === "psu" ? "tier" : "rank");
@@ -487,16 +491,22 @@ export default function Home() {
                     val: cache,
                     set: setCache,
                   },
+                  {
+                    field: "hmb",
+                    label: "HMB 借用主記憶體",
+                    val: hmb,
+                    set: setHmb,
+                  },
                 ] as const
               ).map(({ field, label, val, set }) => {
-                if (field === "cache" && cat === "ram") return null;
+                if ((field === "cache" || field === "hmb") && cat === "ram")
+                  return null;
                 const values = Array.from(
                   new Set(items.map((p) => p.memory?.[field]).filter(Boolean)),
                 ).sort((a, b) =>
                   a === "未確認" ? 1 : b === "未確認" ? -1 : a.localeCompare(b),
                 );
-                if (field === "cache")
-                  values.splice(0, values.length, "有", "無", "未確認");
+
                 return (
                   <label key={field}>
                     {label}
@@ -505,6 +515,9 @@ export default function Home() {
                       value={val}
                       onChange={(e) => {
                         set(e.target.value);
+                        if (field === "cache" && e.target.value !== "無")
+                          setHmb("");
+                        if (field === "hmb" && e.target.value) setCache("");
                         show(12);
                       }}
                     >
@@ -522,7 +535,9 @@ export default function Home() {
               })}
             </div>
             <small>
-              顆粒資訊取自商品標示或同規格評測，批次可能不同。
+              目前 {rows.length} 筆中，
+              {rows.filter((p) => p.memory?.url).length}{" "}
+              筆附參考來源。顆粒可能隨批次變更。
               {cat === "ssd" && "HMB 借用系統記憶體，不算獨立 DRAM。"}
               點選型號查看來源。
             </small>
@@ -879,19 +894,24 @@ export default function Home() {
                   <div className="memoryDetail">
                     <b>{panel.memory.summary}</b>
                     <p>
-                      {panel.memory.url ? (
-                        <>
-                          <a
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            href={panel.memory.url}
-                          >
-                            查看同規格評測 ↗
-                          </a>
-                          　評測樣品僅供參考，購買前請確認實際批次。
-                        </>
-                      ) : (
-                        "依通路品名辨識。未確認表示缺乏明確資料，不能由產品品牌判定。"
+                      {panel.memory.note}{" "}
+                      {panel.memory.url && (
+                        <a
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          href={panel.memory.url}
+                        >
+                          {panel.memory.level} ↗
+                        </a>
+                      )}{" "}
+                      {panel.memory.extra && (
+                        <a
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          href={panel.memory.extra}
+                        >
+                          補充來源 ↗
+                        </a>
                       )}
                     </p>
                   </div>
