@@ -14,9 +14,9 @@ export const categories = {
   gpu: [
     "GPU",
     "顯示卡",
-    "G3D Mark",
+    "3DMark",
     "每千元分數",
-    "比較相同預算下的圖形效能，再確認顯存、卡長與供電需求。",
+    "採用 Steel Nomad DX12 圖形分數中位數，越高越好。選購時也請確認顯存、卡長與供電需求。",
   ],
   ssd: [
     "SSD",

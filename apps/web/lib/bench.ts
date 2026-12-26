@@ -1,10 +1,11 @@
+import steelNomad from "./steel-nomad.json";
 import snapshot from "./passmark.json";
 
 export const checked = "2026-12-26";
 export const lists = {
   amd: "https://www.cpubenchmark.net/cpu-list/amd",
   intel: "https://www.cpubenchmark.net/cpu-list/",
-  gpu: "https://www.videocardbenchmark.net/gpu_list.php",
+  gpu: "https://benchmarks.ul.com/compare/best-gpus",
 };
 const key = (name: string) =>
   name
@@ -15,17 +16,32 @@ const scores = new Map(
   Object.entries(snapshot).map(([name, score]) => [key(name), { name, score }]),
 );
 
+const graphics = new Map(
+  steelNomad.map((row) => {
+    const model = row.name
+      .replace(/^(NVIDIA GeForce |AMD Radeon )/, "")
+      .replace(/ [0-9]+ GB$/, "");
+    return [
+      key(model) + ":" + row.gb,
+      {
+        name: model + " " + row.gb + " GB",
+        score: row.score,
+        url:
+          "https://benchmarks.ul.com/hardware/gpu/" +
+          row.name.replace(/ /g, "+") +
+          "/review",
+      },
+    ];
+  }),
+);
+
 export function lookup(cat: string, title: string, gb: number) {
   const k = key(title);
-  const gpu = cat === "gpu";
-  if (gpu ? !/^(rtx|rx)/.test(k) : cat !== "cpu" || !/^(ryzen|core)/.test(k))
-    return null;
-  const split = /^(rtx3050|rtx3060|rtx5060ti|rx9060xt)$/.test(k);
-  const hit =
-    (gpu && gb ? scores.get(k + gb + "gb") : undefined) ??
-    (split ? undefined : scores.get(k));
+  if (cat === "gpu") return graphics.get(k + ":" + gb) ?? null;
+  if (cat !== "cpu" || !/^(ryzen|core)/.test(k)) return null;
+  const hit = scores.get(k);
   if (!hit) return null;
-  const url = gpu ? lists.gpu : k.startsWith("ryzen") ? lists.amd : lists.intel;
+  const url = k.startsWith("ryzen") ? lists.amd : lists.intel;
   return { ...hit, url: url + "#:~:text=" + encodeURIComponent(hit.name) };
 }
 

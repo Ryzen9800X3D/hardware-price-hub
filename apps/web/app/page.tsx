@@ -304,9 +304,9 @@ export default function Home() {
             <p>{tip}</p>
             {(cat === "cpu" || cat === "gpu" || cat === "ssd") && (
               <small className="benchsource">
-                PassMark {m} · {checked} 查核 ·{" "}
-                {rows.filter((p) => p.benchmark).length}/{rows.length}{" "}
-                筆有分數　
+                {cat === "gpu" ? "3DMark Steel Nomad DX12" : "PassMark " + m} ·{" "}
+                {checked} 查核 · {rows.filter((p) => p.benchmark).length}/
+                {rows.length} 筆有分數　
                 {cat === "ssd" && (
                   <>
                     含 {rows.filter((p) => p.disk?.reference).length}{" "}
@@ -323,7 +323,7 @@ export default function Home() {
                   </a>
                 ) : cat === "gpu" ? (
                   <a href={lists.gpu} target="_blank" rel="noreferrer">
-                    GPU 來源 ↗
+                    UL 顯卡排行 ↗
                   </a>
                 ) : (
                   <>
@@ -808,7 +808,7 @@ export default function Home() {
               </p>
               <p>
                 {cat === "cpu" || cat === "gpu"
-                  ? "主流性價比限至少 6 核 CPU 或 8 GB 顯存 GPU，無符合跑分的選項時放寬門檻。排行榜則列出全部符合篩選的商品。CPU 採 PassMark CPU Mark，GPU 採 G3D Mark，兩者分開排名。依查核日的公開型號平均分數除以單買最低價，再乘 1,000。無對應分數者不參與跑分與性價比首選。樣本、驅動與測試平台會影響分數，無法直接換算遊戲幀率。"
+                  ? "主流性價比限至少 6 核 CPU 或 8 GB 顯存 GPU，無符合跑分的選項時放寬門檻。排行榜則列出全部符合篩選的商品。CPU 採 PassMark CPU Mark，GPU 採 UL 3DMark Steel Nomad DX12 圖形分數中位數，兩者分開排名。每千元分數以跑分除以單買最低價，再乘 1,000。無對應分數者不參與跑分與性價比首選。樣本、驅動與測試平台會影響分數，無法直接換算遊戲幀率。"
                   : cat === "ssd"
                     ? "PassMark Disk Rating 是綜合儲存效能分數，越高越好。每千元跑分以分數乘 1,000 再除以單買價。標示參考的是同容量的其他或合併版本，或樣本較少的結果，僅供排序對照，不列入跑分首選。缺分仍可比較每 GB 價格。"
                     : cat === "psu"
@@ -910,7 +910,10 @@ export default function Home() {
                           target="_blank"
                           rel="noreferrer"
                         >
-                          PassMark · {panel.benchmark.name} ↗
+                          {panel.cat === "gpu"
+                            ? "3DMark Steel Nomad DX12"
+                            : "PassMark"}{" "}
+                          · {panel.benchmark.name} ↗
                         </a>
                         　{checked} 查核。
                         {panel.disk ? (
@@ -920,8 +923,10 @@ export default function Home() {
                               : "依型號與容量對照。"}
                             每千元 {fmt(panel.diskValue)} 分。{panel.spec}
                           </>
+                        ) : panel.cat === "gpu" ? (
+                          "UL 使用者提交的圖形分數中位數，依晶片與顯存版本對照。各廠板卡、散熱及外接頻寬會影響實際表現。"
                         ) : (
-                          "型號平均值，實際板卡、散熱及外接頻寬會影響結果。"
+                          "處理器型號平均值。"
                         )}
                         {panel.board && (
                           <a

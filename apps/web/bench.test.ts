@@ -2,6 +2,14 @@ import assert from "node:assert/strict";
 import { lookup, cpValue } from "./lib/bench";
 import { describe } from "./lib/guide";
 
+assert.equal(lookup("gpu", "RTX 5060 Ti", 8)?.score, 3592);
+assert.deepEqual(lookup("gpu", "RTX 5060 Ti", 16), {
+  name: "RTX 5060 Ti 16 GB",
+  score: 3622,
+  url: "https://benchmarks.ul.com/hardware/gpu/NVIDIA+GeForce+RTX+5060+Ti+16+GB/review",
+});
+assert.equal(lookup("gpu", "RX 9070 XT", 12), null);
+assert.equal(lookup("gpu", "RX 9070 XT", 16)?.score, 7273);
 for (const model of ["RTX 3050", "RTX 5060 Ti", "RX 9060 XT"]) {
   assert.equal(lookup("gpu", model, 0), null);
   assert.notEqual(
