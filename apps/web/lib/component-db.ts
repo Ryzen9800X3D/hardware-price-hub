@@ -175,7 +175,17 @@ export const ssdParts: Part[] = [
     url: database,
   },
   {
-    match: /LEGEND860(?:500GB?|2TB)/,
+    match: /LEGEND8602TB/,
+    type: "QLC",
+    cache: "無",
+    hmb: true,
+    level: "評測樣品",
+    url: "https://quasarzone.com/bbs/qn_report/views/464230",
+    extra:
+      "https://us-shop.adata.com/products/legend-860-pcie-gen4-x4-m-2-2280-solid-state-drive",
+  },
+  {
+    match: /LEGEND860500GB?/,
     cache: "無",
     hmb: true,
     level: "原廠規格",
@@ -238,7 +248,16 @@ export const ssdParts: Part[] = [
     url: "https://www.biwintech.com/wp-content/uploads/2024/10/Black-Opal-NV3500-Specifications-1.pdf#page=1",
   },
   {
-    match: /M350[124]TB/,
+    match: /M3501TB/,
+    type: "QLC",
+    cache: "無",
+    hmb: true,
+    level: "評測樣品",
+    url: "https://www.ssd-tester.com/biwin_m350_1tb.html",
+    extra: "https://www.biwintech.com/product/biwin-m350-pcie-4-0-ssd/",
+  },
+  {
+    match: /M350[24]TB/,
     cache: "無",
     hmb: true,
     level: "原廠規格",
@@ -366,7 +385,17 @@ export const ssdParts: Part[] = [
     extra: "https://www.ithome.com/0/889/855.htm",
   },
   {
-    match: /NV7400[14]TB/,
+    match: /NV74004TB/,
+    vendor: "Micron",
+    type: "TLC",
+    cache: "無",
+    hmb: true,
+    level: "評測樣品",
+    url: "https://www.thessdreview.com/our-reviews/nvme/biwin-black-opal-4tb-nv7400-gen4-ssd-review/",
+    extra: database,
+  },
+  {
+    match: /NV74001TB/,
     type: "TLC",
     cache: "無",
     hmb: true,
@@ -471,6 +500,20 @@ const nzxt18 =
 const nzxt11 =
   "https://cdn-g.nzxt.com/dl/1735898204-memory-qvl_250103-n9-x870e-amd-ryzen-7000-series.pdf#page=11";
 export const ramParts: Part[] = [
+  {
+    match: /KLEVV.*64GB.*32GB[*X×]2.*DDR56000.*CL30.*CRASVRGB.*白/,
+    vendor: "SK hynix",
+    level: "通路資料",
+    url: "https://ddrindex.com/ram/klevv-kd5bgua80-60a300j",
+    note: "對應白色套組 KD5BGUA80-60A300J。",
+  },
+  {
+    match: /CRUCIALNB64GBDDR55600\/CL46/,
+    notebook: true,
+    level: "同規格參考",
+    url: "https://www.asrock.com/MB/overview.asp?Model=B860M-STX&cat=Memory",
+    note: "華擎驗證樣品 CT64G56C46S5.M16B1 使用 Micron Y53A，通路未列完整料號。",
+  },
   {
     match: /KF432C16BB\/8(?![A-Z0-9])/,
     vendor: "Samsung",

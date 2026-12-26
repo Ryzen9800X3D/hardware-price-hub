@@ -55,3 +55,15 @@ test("RAM 相容性清單保留批次與料號差異", () => {
   assert.equal(ram("UMAX 16GB DDR4-3200 (1024*8)").density, "8 Gb ×8");
   assert.equal(ram("UMAX 16GB DDR4-3200 (1024*8)").vendor, unknown);
 });
+test("限定 SSD 容量及 RAM 版本的額外查證", () => {
+  assert.equal(ssd("Biwin NV7400 4TB").vendor, "Micron 美光");
+  assert.equal(ssd("Biwin NV7400 1TB").vendor, unknown);
+  assert.equal(ssd("Biwin M350 1TB").type, "QLC");
+  assert.equal(ssd("Biwin M350 4TB").type, unknown);
+  assert.equal(ssd("ADATA LEGEND 860 2TB").type, "QLC");
+  assert.equal(ssd("ADATA LEGEND 860 500GB").type, unknown);
+  const white = ram("KLEVV 64GB(32GB*2) DDR5 6000 CL30 CRAS V RGB 晶燦白");
+  assert.equal(white.vendor, "SK hynix 海力士");
+  assert.equal(white.type, unknown);
+  assert.equal(ram("Crucial NB 64GB DDR5 5600/CL46").level, "同規格參考");
+});

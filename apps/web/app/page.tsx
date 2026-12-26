@@ -448,7 +448,8 @@ export default function Home() {
               </a>{" "}
               · {checkedPower} 查核 · 篩選結果中{" "}
               {rows.filter((p) => p.power.match).length}/{rows.length}{" "}
-              筆有分級。未確認不代表低階。
+              筆有分級，{rows.filter((p) => p.power.oem !== "未確認").length}{" "}
+              筆有代工資料。未確認不代表低階。
               <a
                 href={spl + "tiering-criteria"}
                 target="_blank"
@@ -910,6 +911,46 @@ export default function Home() {
                       )}
                       。全模組可拆下全部電源線，半模組有部分固定線，直出線為固定式。
                     </p>
+                    {panel.power.oemSource && (
+                      <p>
+                        <a
+                          href={panel.power.oemSource}
+                          target="_blank"
+                          rel="noreferrer"
+                        >
+                          Cybenetics 代工查證 ↗
+                        </a>
+                        {panel.power.variantSource && (
+                          <>
+                            {" "}
+                            ·{" "}
+                            <a
+                              href={panel.power.variantSource}
+                              target="_blank"
+                              rel="noreferrer"
+                            >
+                              另一版本 ↗
+                            </a>
+                            　同型號有不同代工版本。
+                          </>
+                        )}
+                        認證結果僅代表送測樣品，請核對實際料號與地區。
+                      </p>
+                    )}
+                    {panel.power.manufacturerSource && (
+                      <p>
+                        SPL 的 ATX 欄位列為 2.x，型號與平台說明則標明更新至
+                        3.1。此處依{" "}
+                        <a
+                          href={panel.power.manufacturerSource}
+                          target="_blank"
+                          rel="noreferrer"
+                        >
+                          原廠 ATX 3.1 規格 ↗
+                        </a>{" "}
+                        比對直出版本。
+                      </p>
+                    )}
                     {panel.power.match ? (
                       <p>
                         <a href={spl} target="_blank" rel="noreferrer">

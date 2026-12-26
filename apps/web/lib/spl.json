@@ -79,5 +79,10 @@
   {"match": "ASROCKSL\\d+G", "watts": [1200], "model": "asrock steel legend gold (sl-g) 2025", "tier": "A", "oem": "HEC", "module": "全模組", "atx": "3", "id": "79f87fd18a6345418da2e518e41cef79"},
   {"match": "ANTECCSK750DC", "watts": [550, 650, 750], "model": "antec/atom cuprum strike (csk) \"dc\" 2025", "tier": "C-", "oem": "XWY", "module": "直出線", "atx": "2", "id": "fc73f0bba26c47188361be6c8519158a"},
   {"match": "保銳REVOLUTIONIIIS", "watts": [1000], "model": "enermax revolution iii s 2025", "tier": "A-", "oem": "RSY", "module": "全模組", "atx": "3", "id": "f10edee1dc5a4156b2402848accb8a63"},
-  {"match": "(?:ENERMAX)?保銳PLATIGEMINI", "watts": [1200], "model": "enermax platigemini 2024", "tier": "A", "oem": "RSY", "module": "全模組", "atx": "3", "id": "37441d1a93ca4ff299e80c142deae86d"}
+  {"match": "(?:ENERMAX)?保銳PLATIGEMINI", "watts": [1200], "model": "enermax platigemini 2024", "tier": "A", "oem": "RSY", "module": "全模組", "atx": "3", "id": "37441d1a93ca4ff299e80c142deae86d"},
+  {"match": "曜越(?:THERMALTAKE)?TOUGHPOWERGFA31050W繡球花藍", "watts": [1050], "model": "thermaltake toughpower gf a3 hydrangea blue 2024", "tier": "B-", "oem": "CE Link", "module": "全模組", "atx": "3", "id": "2904411b8ad5459faa74a9e3774c4087"},
+  {"match": "SAMAG(?:650|750)\\(", "watts": [650, 750], "model": "sama g 2025", "tier": "A-", "oem": "RSY", "module": "全模組", "atx": "3", "id": "34dc73753d5645ab9a1feff40d9c52fd"},
+  {"match": "SAMAG1000\\(", "watts": [1000], "model": "sama g 2025", "tier": "A-", "oem": "RSY", "module": "全模組", "atx": "3", "id": "96197734d1cd479b9c355f66268ce0c4"},
+  {"match": "SAMAG850\\(", "watts": [850], "model": "sama g 2025", "tier": "A-", "oem": "RSY", "module": "全模組", "atx": "3", "id": "fc0bcae994d84b81aa770c4c8eaac041"},
+  {"match": "SAMAP(?:850|1000|1200)\\(", "watts": [850, 1000, 1200], "model": "sama p 2025", "tier": "A", "oem": "RSY", "module": "全模組", "atx": "3", "id": "70fe429ac1e5436097c7cee63c3dbdef"}
 ]
