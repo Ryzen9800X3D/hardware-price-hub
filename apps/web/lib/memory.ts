@@ -15,10 +15,18 @@ export function memoryInfo(cat: string, name: string) {
   const ssd = cat === "ssd";
   const s = name.normalize("NFKC").replace(/[{}]/g, " ");
   const key = s.toUpperCase().replace(/[\s-]/g, "");
+  const notebook = /NB|SODIMM|筆電|AD[45]S\d|KVR\d+S/.test(key);
+  const matched = (ssd ? ssdParts : ramParts).find(
+    (p) => (ssd || !!p.notebook === notebook) && p.match.test(key),
+  );
+  const version = s.match(/ver\.?\s*(\d+\.\d+\.\d+)/i)?.[1];
   const ref =
-    !ssd && /NB|SODIMM|筆電/.test(key)
+    !ssd &&
+    version &&
+    matched?.note?.includes("ver.") &&
+    !matched.note.includes("ver. " + version)
       ? undefined
-      : (ssd ? ssdParts : ramParts).find((p) => p.match.test(key));
+      : matched;
   const maker = makers.find(([, m]) =>
     new RegExp(
       `(?:${m.source})\\s*(?:3D\\s*)?(?:[TQ]LC\\s*)?(?:顆粒|NAND|晶粒|[AMD]-?die)`,
@@ -69,10 +77,19 @@ export function memoryInfo(cat: string, name: string) {
         ? "依通路品名標示，缺少相符版本的規格證據。"
         : "缺少同規格顆粒證據，請核對實際料號與批次。",
     );
+  else if (ref.level === "相容性驗證")
+    notes.push("相容性清單只代表送測樣品，實際批次可能換料。");
   else if (ref.level !== "原廠規格")
     notes.push("實際用料可能隨批次或容量變更。");
   if (hmb) notes.push("HMB 使用主機記憶體，需主機支援。");
+  const geometry = !ssd && key.match(/\((1024|2048)[*X×]8\)/)?.[1];
+  const density = geometry
+    ? (geometry === "1024" ? "8 Gb" : "16 Gb") + " ×8"
+    : "";
+  if (density) notes.push("顆粒密度與位寬依通路標示換算，非整條記憶體容量。");
   const summary = [
+    density,
+    !ssd && ref ? ref.level : "",
     (ssd ? "NAND " : "顆粒 ") + vendor,
     ssd && type === unknown ? "類型未確認" : type !== unknown ? type : "",
     ssd ? "DRAM " + (dramSize || cache) + (hmb ? "（HMB）" : "") : "",
@@ -81,6 +98,7 @@ export function memoryInfo(cat: string, name: string) {
     .join(" · ");
   return {
     vendor,
+    density,
     type,
     cache,
     hmb,

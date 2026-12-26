@@ -38,3 +38,20 @@ test("記憶體不可跨容量、時序、外型或由品牌推論", () => {
   assert.equal(ram("Micron 顆粒").vendor, "Micron 美光");
   assert.equal(memoryInfo("gpu", "Samsung 顆粒"), null);
 });
+test("RAM 相容性清單保留批次與料號差異", () => {
+  assert.equal(
+    ram("金士頓 NB 32GB DDR4-3200｛KVR32S22D8/32｝").vendor,
+    "多種用料",
+  );
+  assert.equal(ram("KVR56S46BS8-16").vendor, "多種用料");
+  assert.equal(ram("AD5U560016G-S").type, "A-die");
+  assert.equal(ram("AD5U560016G-S2").vendor, unknown);
+  assert.equal(ram("AD5S560016G-S").vendor, "Micron 美光");
+  assert.equal(ram("CMH32GX5M2E6000Z36 ver. 3.43.04").type, "D-die");
+  assert.equal(ram("CMH32GX5M2E6000Z36 ver. 5.43.01").vendor, unknown);
+  const kit = ram("金士頓 32GB(雙通16GB*2) DDR5-6000/CL30 FURY Beast 黑");
+  assert.equal(kit.level, "同規格參考");
+  assert.equal(kit.vendor, unknown);
+  assert.equal(ram("UMAX 16GB DDR4-3200 (1024*8)").density, "8 Gb ×8");
+  assert.equal(ram("UMAX 16GB DDR4-3200 (1024*8)").vendor, unknown);
+});

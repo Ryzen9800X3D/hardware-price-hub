@@ -5,7 +5,15 @@ export type Part = {
   cache?: "有" | "無";
   hmb?: boolean;
   sizes?: Record<string, string>;
-  level: "原廠規格" | "評測樣品" | "規格資料庫" | "通路資料" | "媒體報導";
+  notebook?: boolean;
+  level:
+    | "相容性驗證"
+    | "同規格參考"
+    | "原廠規格"
+    | "評測樣品"
+    | "規格資料庫"
+    | "通路資料"
+    | "媒體報導";
   url: string;
   extra?: string;
   note?: string;
@@ -450,7 +458,293 @@ export const ssdParts: Part[] = [
     url: "https://www.tomshardware.com/reviews/wd-black-sn850x-ssd-review-back-in-black",
   },
 ];
+const gigabyteDdr4 =
+  "https://www.gigabyte.com/FileConvert/ProductMemorySupportListPdf?input.ColumnTitleIds=1%2C2%2C34%2C4%2C5%2C6%2C7%2C9%2C10%2C11%2C13%2C14%2C38&input.FileId=2465&input.Product=8233#page=14";
+const gigabyteDdr5 =
+  "https://download.gigabyte.com/FileList/QVL/GB-BER7-8840_AVL_list.pdf?v=f36cb380b97b703e559958642bd1e8f8#page=1";
+const intelSodimm =
+  "https://www.intel.vn/content/dam/www/public/us/en/documents/platform-memory/ddr4-3200-2933-sodimm-necc-validation-results.pdf#page=3";
+const nzxt10 =
+  "https://cdn-g.nzxt.com/dl/1735898204-memory-qvl_250103-n9-x870e-amd-ryzen-7000-series.pdf#page=10";
+const nzxt18 =
+  "https://cdn-g.nzxt.com/dl/1735898204-memory-qvl_250103-n9-x870e-amd-ryzen-7000-series.pdf#page=18";
+const nzxt11 =
+  "https://cdn-g.nzxt.com/dl/1735898204-memory-qvl_250103-n9-x870e-amd-ryzen-7000-series.pdf#page=11";
 export const ramParts: Part[] = [
+  {
+    match: /KF432C16BB\/8(?![A-Z0-9])/,
+    vendor: "Samsung",
+    type: "D-die",
+    level: "相容性驗證",
+    url: gigabyteDdr4,
+  },
+  {
+    match: /KF432C16BB\/32(?![A-Z0-9])/,
+    vendor: "SK hynix",
+    type: "A-die",
+    level: "相容性驗證",
+    url: gigabyteDdr4,
+  },
+  {
+    match: /AD4U320038G22SGN(?![A-Z0-9])/,
+    vendor: "Micron",
+    type: "J-die",
+    level: "相容性驗證",
+    url: "https://download.gigabyte.com/FileList/Memory/mb_memory_b550i-aorus-pro-ax_cezanne.pdf?v=a047ba788777570ab4cefa9427e3133c#page=7",
+  },
+  {
+    match: /AD4U3200732G22SGN(?![A-Z0-9])/,
+    vendor: "Micron",
+    type: "E-die",
+    level: "相容性驗證",
+    url: "https://www.gigabyte.com/FileConvert/ProductMemorySupportListPdf?input.ColumnTitleIds=1%2C2%2C34%2C4%2C5%2C6%2C7%2C9%2C10%2C11%2C13%2C14%2C38&input.FileId=2465&input.Product=8233#page=12",
+  },
+  {
+    match: /KVR32N22D8\/32(?![A-Z0-9])/,
+    vendor: "Micron",
+    level: "相容性驗證",
+    url: "https://download.gigabyte.com/FileList/Memory/mb_memory_b550i-aorus-pro-ax_cezanne.pdf?v=a047ba788777570ab4cefa9427e3133c#page=9",
+  },
+  {
+    match: /AD5U5600(?:8|16|32)GS(?![A-Z0-9])/,
+    vendor: "SK hynix",
+    type: "A-die",
+    level: "相容性驗證",
+    url: "https://cdn-g.nzxt.com/dl/1735898204-memory-qvl_250103-n9-x870e-amd-ryzen-7000-series.pdf#page=16",
+  },
+  {
+    match: /AD5U480016GS(?![A-Z0-9])/,
+    vendor: "Micron",
+    type: "A-die",
+    level: "相容性驗證",
+    url: "https://cdn-g.nzxt.com/dl/1735898204-memory-qvl_250103-n9-x870e-amd-ryzen-7000-series.pdf#page=23",
+  },
+  {
+    match: /AX5U5600C4616GSLABBK(?![A-Z0-9])/,
+    vendor: "SK hynix",
+    type: "A-die",
+    level: "相容性驗證",
+    url: "https://www.gigabyte.com/FileConvert/ProductMemorySupportListPdf?input.ColumnTitleIds=1%2C2%2C34%2C4%2C5%2C6%2C7%2C9%2C10%2C69%2C13%2C68%2C14%2C38&input.FileId=2517&input.Product=8522#page=10",
+  },
+  {
+    match: /AD5S560016GS(?![A-Z0-9])/,
+    vendor: "Micron",
+    level: "相容性驗證",
+    url: "https://www.asus.com/us/supportonly/nuc14rvs/helpdesk_qvl_memory/",
+    notebook: true,
+  },
+  {
+    match: /AD5S56008GS(?![A-Z0-9])/,
+    vendor: "Micron",
+    level: "相容性驗證",
+    url: "https://www.asus.com/us/supportonly/nuc14rvsu9/helpdesk_qvl_memory/",
+    notebook: true,
+  },
+  {
+    match: /AD5S560032GS(?![A-Z0-9])/,
+    vendor: "SK hynix",
+    type: "A-die",
+    level: "相容性驗證",
+    url: "https://www.asus.com/motherboards-components/motherboards/business/pro-h610t-csm/helpdesk_qvl_memory/?model2Name=Pro-H610T-CSM",
+    notebook: true,
+  },
+  {
+    match: /KVR56S46BD832(?![A-Z0-9])/,
+    vendor: "Micron",
+    type: "D-die",
+    level: "相容性驗證",
+    url: gigabyteDdr5,
+    notebook: true,
+  },
+  {
+    match: /KVR56S46BS816(?![A-Z0-9])/,
+    vendor: "多種用料",
+    level: "相容性驗證",
+    url: gigabyteDdr5,
+    note: "技嘉樣品使用 Samsung P，華碩樣品使用 Micron。",
+    notebook: true,
+    extra:
+      "https://www.asus.com/displays-desktops/nucs/nuc-mini-pcs/asus-nuc-15-pro/helpdesk_qvl_memory?model2Name=ASUS-NUC-15-Pro-Kit-NUC15CRH-B",
+  },
+  {
+    match: /KVR32S22D8\/32(?![A-Z0-9])/,
+    vendor: "多種用料",
+    level: "相容性驗證",
+    url: intelSodimm,
+    note: "Intel 驗證過 Micron B 與 SK hynix A 兩種版本。",
+    notebook: true,
+  },
+  {
+    match: /KVR32S22S8\/8(?![A-Z0-9])/,
+    vendor: "多種用料",
+    level: "相容性驗證",
+    url: intelSodimm,
+    note: "Intel 驗證過 Micron E、J 與 SK hynix D 三種版本。",
+    notebook: true,
+  },
+  {
+    match: /CMK32GX5M2B6000Z30(?=VER|[^A-Z0-9]|$)/,
+    vendor: "SK hynix",
+    type: "A-die",
+    level: "相容性驗證",
+    url: nzxt10,
+    note: "僅適用標籤 ver. 5.43.01，購買前請核對。",
+  },
+  {
+    match: /CMH32GX5M2E6000Z36(?=VER|[^A-Z0-9]|$)/,
+    vendor: "Micron",
+    type: "D-die",
+    level: "相容性驗證",
+    url: nzxt10,
+    note: "僅適用標籤 ver. 3.43.04，購買前請核對。",
+  },
+  {
+    match: /CMH32GX5M2B6400Z32(?=VER|[^A-Z0-9]|$)/,
+    vendor: "SK hynix",
+    type: "A-die",
+    level: "相容性驗證",
+    url: "https://www.gigabyte.com/FileConvert/ProductMemorySupportListPdf?input.ColumnTitleIds=0%2C1%2C2%2C3%2C4%2C5%2C6%2C7%2C8%2C9%2C10%2C11%2C12%2C13&input.ColumnsFilter%5B0%5D.ColsSort=1&input.ColumnsFilter%5B0%5D.FindWords%5B0%5D=CORSAIR&input.FileId=2569&input.Product=9303#page=1",
+    note: "僅適用標籤 ver. 5.43.01，購買前請核對。",
+  },
+  {
+    match: /KLEVV.*32GB.*16GB[*X×]2.*DDR56400.*CL32.*URBANEVRGB/,
+    vendor: "SK hynix",
+    type: "A-die",
+    level: "通路資料",
+    url: "https://www.tiendamia.cr/p/amz/b0dsvw7fwg/klevv-urbane-v-rgb-ddr5-32gb-2x16gb-6400mhz-cl32-sk",
+  },
+  {
+    match: /KLEVV.*32GB.*16GB[*X×]2.*DDR56400.*CL30.*URBANEVRGB/,
+    vendor: "SK hynix",
+    level: "通路資料",
+    url: "https://citstores.com/products/klevv-ddr5-ram-32gb-urbane-v-rgb-6400mhz-cl30",
+  },
+  {
+    match: /KLEVV.*48GB.*24GB[*X×]2.*DDR56400.*CL32.*URBANEVRGB/,
+    vendor: "SK hynix",
+    level: "通路資料",
+    url: "https://mall.iopenmall.tw/101468/index.php?action=product_detail&prod_no=P10146815826406",
+  },
+  {
+    match: /KLEVV.*64GB.*32GB[*X×]2.*DDR56400.*CL32.*CRASVRGB.*黑/,
+    vendor: "SK hynix",
+    type: "A-die",
+    level: "通路資料",
+    url: "https://www.kabum.com.br/produto/646263/memoria-ram-klevv-cras-v-64gb-2x-32gb-6400mhz-ddr5-rgb-cl32",
+  },
+  {
+    match: /KLEVV.*64GB.*32GB[*X×]2.*DDR56000.*CL30.*CRASVRGB.*黑/,
+    vendor: "SK hynix",
+    type: "A-die",
+    level: "通路資料",
+    url: "https://www.canadacomputers.com/en/desktop-memory/289603/klevv-cras-v-rgb-64gb-2x32gb-ddr5-6000mhz-cl30-udimm-kd5bgua80-60a300g.html",
+  },
+  {
+    match: /KLEVV.*單條16GBDDR55600\/CL46/,
+    vendor: "SK hynix",
+    level: "原廠規格",
+    url: "https://www.klevv.com/kcn/news/press_view?idx=274",
+  },
+  {
+    match: /BIWIN.*DW100RGB32GB.*16GB[*X×]2.*DDR56000CL28黑/,
+    vendor: "SK hynix",
+    type: "A-die",
+    level: "原廠規格",
+    url: "https://cn.biwintech.com/wp-content/uploads/2025/02/BLACK-OPAL%E9%BB%91%E8%80%80%E7%B3%BB%E5%88%97-DW100%E5%86%85%E5%AD%98%E8%A7%84%E6%A0%BC%E4%B9%A6-RGB%E7%89%88%E6%9C%AC.pdf#page=3",
+  },
+  {
+    match: /ORIGINCODEVORTEXRGB48GB.*24GB[*X×]2.*DDR56000.*CL26/,
+    vendor: "SK hynix",
+    type: "M-die",
+    level: "評測樣品",
+    url: "https://post.smzdm.com/p/ax6ow263/",
+  },
+  {
+    match: /ORIGINCODEVORTEXRGB32GB.*16GB[*X×]2.*DDR56200.*CL26/,
+    vendor: "SK hynix",
+    level: "評測樣品",
+    url: "https://post.smzdm.com/p/an5q9de0/",
+  },
+  {
+    match: /TCREATEEXPERT引領者24GB?DDR56000\/CL28/,
+    vendor: "SK hynix",
+    level: "評測樣品",
+    url: "https://app.myzaker.com/news/article.php?pk=6a8019b78e9f094dc5682783",
+  },
+  {
+    match: /CRUCIALNB16GBDDR55600\/CL46/,
+    level: "同規格參考",
+    url: gigabyteDdr5,
+    note: "CT16G56C46S5 的多個版本使用 Micron，請核對完整料號。",
+    notebook: true,
+  },
+  {
+    match:
+      /^金士頓32GB.*16GB[*X×]2.*DDR55600.*CL36.*FURYBEASTRGB黑(?:\(獸獵者\))?$/,
+    level: "同規格參考",
+    url: nzxt18,
+    note: "通路未列料號。驗證樣品 KF556C36BBEAK2-32 使用海力士 M 或美光 D，請先核對標籤。",
+  },
+  {
+    match:
+      /^金士頓32GB.*16GB[*X×]2.*DDR55600.*CL36.*FURYBEAST黑(?:\(獸獵者\))?$/,
+    level: "同規格參考",
+    url: nzxt18,
+    note: "通路未列料號。驗證樣品 KF556C36BBEK2-32 使用海力士 M，請先核對標籤。",
+  },
+  {
+    match:
+      /^金士頓32GB.*16GB[*X×]2.*DDR55600.*CL36.*FURYBEAST白(?:\(獸獵者\))?$/,
+    level: "同規格參考",
+    url: nzxt18,
+    note: "通路未列料號。驗證樣品 KF556C36BWEK2-32 使用海力士 A，請先核對標籤。",
+  },
+  {
+    match:
+      /^金士頓64GB.*32GB[*X×]2.*DDR55600.*CL36.*FURYBEAST黑(?:\(獸獵者\))?$/,
+    level: "同規格參考",
+    url: nzxt18,
+    note: "通路未列料號。驗證樣品 KF556C36BBEK2-64 使用海力士 A，請先核對標籤。",
+  },
+  {
+    match:
+      /^金士頓32GB.*16GB[*X×]2.*DDR56000.*CL30.*FURYBEAST黑(?:\(獸獵者\))?$/,
+    level: "同規格參考",
+    url: nzxt11,
+    note: "通路未列料號。驗證樣品 KF560C30BBEK2-32 使用海力士 A，請先核對標籤。",
+  },
+  {
+    match:
+      /^金士頓64GB.*32GB[*X×]2.*DDR56000.*CL30.*FURYBEAST黑(?:\(獸獵者\))?$/,
+    level: "同規格參考",
+    url: nzxt11,
+    note: "通路未列料號。驗證樣品 KF560C30BBEK2-64 使用海力士 A，請先核對標籤。",
+  },
+  {
+    match:
+      /^金士頓64GB.*32GB[*X×]2.*DDR56000.*CL30.*FURYBEASTRGB黑(?:\(獸獵者\))?$/,
+    level: "同規格參考",
+    url: nzxt11,
+    note: "通路未列料號。驗證樣品 KF560C30BBEAK2-64 使用海力士 A，請先核對標籤。",
+  },
+  {
+    match: /^金士頓單條16GB.*DDR55600.*CL36.*FURYBEAST(?:\(獸獵者\))?$/,
+    level: "同規格參考",
+    url: nzxt18,
+    note: "通路未列料號。驗證樣品 KF556C36BBE-16 使用海力士 M，請先核對標籤。",
+  },
+  {
+    match: /^金士頓單條8GB.*DDR55600.*CL36.*FURYBEAST(?:\(獸獵者\))?$/,
+    level: "同規格參考",
+    url: nzxt18,
+    note: "通路未列料號。驗證樣品 KF556C36BBE-8 使用海力士 A，請先核對標籤。",
+  },
+  {
+    match: /^金士頓單條16GB.*DDR56000.*CL30.*FURYBEASTBLACK(?:\(獸獵者\))?$/,
+    level: "同規格參考",
+    url: nzxt11,
+    note: "通路未列料號。驗證樣品 KF560C30BBE-16 使用海力士 A，請先核對標籤。",
+  },
   {
     match: /KLEVV.*32GB.*16GB[*X×]2.*DDR56400.*CL32.*CRASVRGB/,
     vendor: "SK hynix",

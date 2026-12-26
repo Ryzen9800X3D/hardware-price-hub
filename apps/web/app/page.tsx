@@ -83,6 +83,7 @@ export default function Home() {
     [failure, fail] = useState(false);
   const [cat, setCat] = useState<Cat>("cpu"),
     [maker, setMaker] = useState(""),
+    [sourceLevel, setSourceLevel] = useState(""),
     [hmb, setHmb] = useState(""),
     [cache, setCache] = useState(""),
     [kind, setKind] = useState(""),
@@ -143,6 +144,7 @@ export default function Home() {
             )) &&
           (!capacity || p.amount === Number(capacity)) &&
           (!maker || p.memory?.vendor === maker) &&
+          (!sourceLevel || p.memory?.level === sourceLevel) &&
           (!hmb || p.memory?.hmb === hmb) &&
           (!cache || p.memory?.cache === cache) &&
           (!kind || p.memory?.type === kind) &&
@@ -170,6 +172,7 @@ export default function Home() {
     query,
     order,
     maker,
+    sourceLevel,
     hmb,
     cache,
     kind,
@@ -185,6 +188,7 @@ export default function Home() {
     setCapacity("");
     setPowerFilters({ oem: "", modular: "", tier: "" });
     setCache("");
+    setSourceLevel("");
     setHmb("");
     setKind("");
     setQuery("");
@@ -486,6 +490,12 @@ export default function Home() {
                     set: setKind,
                   },
                   {
+                    field: "level",
+                    label: "顆粒資料來源",
+                    val: sourceLevel,
+                    set: setSourceLevel,
+                  },
+                  {
                     field: "cache",
                     label: "獨立 DRAM",
                     val: cache,
@@ -499,6 +509,7 @@ export default function Home() {
                   },
                 ] as const
               ).map(({ field, label, val, set }) => {
+                if (field === "level" && cat !== "ram") return null;
                 if ((field === "cache" || field === "hmb") && cat === "ram")
                   return null;
                 const values = Array.from(
@@ -539,6 +550,7 @@ export default function Home() {
               {rows.filter((p) => p.memory?.url).length}{" "}
               筆附參考來源。顆粒可能隨批次變更。
               {cat === "ssd" && "HMB 借用系統記憶體，不算獨立 DRAM。"}
+              {cat === "ram" && "同規格參考僅供核對料號，多種用料請確認批次。"}
               點選型號查看來源。
             </small>
           </section>
