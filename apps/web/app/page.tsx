@@ -118,7 +118,16 @@ export default function Home() {
         if (!parts.length) throw Error();
         setAll(parts);
         setStamp(data.updatedAt.slice(0, 16).replace("T", " "));
-        save(read("fav").filter((id) => parts.some((p) => p.id === id)));
+        const existing = read("fav");
+        save(
+          parts
+            .filter(
+              (p) =>
+                existing.includes(p.id) ||
+                p.aliases?.some((id) => existing.includes(id)),
+            )
+            .map((p) => p.id),
+        );
       })
       .catch(() => fail(true));
     try {
@@ -827,7 +836,21 @@ export default function Home() {
               <>
                 <Art p={panel} />
                 <h2>{panel.title}</h2>
-                <p>{panel.name}</p>
+                {panel.listings ? (
+                  <details>
+                    <summary>
+                      查看通路原始品名與報價（{panel.listings.length} 筆）
+                    </summary>
+                    {panel.listings.map((r) => (
+                      <p key={r.id}>
+                        {r.a && "原價屋 " + money(r.a)}{" "}
+                        {r.b && "欣亞 " + money(r.b)}　{r.name}
+                      </p>
+                    ))}
+                  </details>
+                ) : (
+                  <p>{panel.name}</p>
+                )}
                 {(panel.bench || panel.cat === "ssd") && (
                   <p className="benchsource">
                     {panel.benchmark ? (

@@ -5,7 +5,7 @@ from datetime import datetime, timezone, timedelta
 
 from sqlalchemy import text
 from db import engine
-from catalog import eligible
+from catalog import eligible, consolidate
 
 DEFAULT_OUT = Path(__file__).resolve().parents[2] / "apps/web/public/data/products.json"
 TW = timezone(timedelta(hours=8))
@@ -65,6 +65,7 @@ def export():
             "trend": trend.get(r.product_id, {"a": [], "b": []}),
         })
 
+    data = consolidate([r for r in data if r["a"] or r["b"]])
     if not data:
         raise RuntimeError("商品清單為空，保留上次匯出")
     payload = {

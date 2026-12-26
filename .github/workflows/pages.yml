@@ -76,6 +76,8 @@ jobs:
           NEXT_PUBLIC_BASE_PATH: /hardware-price-hub
         run: |
           npm ci
+          npm test
+          npm run audit:catalog
           npm run build
 
       - name: Setup Pages

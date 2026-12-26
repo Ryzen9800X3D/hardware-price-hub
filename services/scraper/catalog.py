@@ -37,3 +37,46 @@ def eligible(cat, name):
                     and re.search(r"80\s*(?:PLUS|\+)|銅牌|金牌|白金|鈦金|銀牌|全模|ATX\s*3|SFX|Bronze|Gold|Platinum", s, re.I)
                     and not re.search(r"內附|CPU高|顯卡長|RTX|DDR|Ryzen|\d+VA|UPS|充電|行動電源|透側|玻璃|\d+核", s, re.I))
     return False
+
+
+def consolidate(rows):
+    """Combine reviewed equivalents, retaining both listings and daily lows."""
+    from reviewed import GROUPS
+
+    for row in rows:
+        if row.get("brand") == "其他":
+            name = row["name"].lstrip("｛{ ")
+            # Only use explicit brand prefixes, never the NAND or memory supplier.
+            brand = re.match(
+                r"Origin Code|致態|鎧俠|ENERMAX|保銳|酷碼|全漢|振華|UMAX|曜越|海韻|銀欣|"
+                r"Apexgaming|KLEVV|COUGAR|darkFlash|Biwin|幾何未來|巨蟒|九州風神|台達|"
+                r"NZXT|SAMA|迎廣|ROGUEWARE|EPONTEC", name, re.I)
+            if brand:
+                row["brand"] = brand[0]
+    by_id = {row["id"]: row for row in rows}
+    if len(by_id) != len(rows):
+        raise ValueError("重複的商品 ID")
+    for ids in GROUPS:
+        group = [by_id[key] for key in ids if key in by_id]
+        if not group:
+            continue
+        if len({r["cat"] for r in group}) != 1:
+            raise ValueError(f"跨分類商品 {ids}")
+        main = group[0]
+        main["aliases"] = [key for key in ids if key != main["id"]]
+        if len(group) == 1:
+            continue
+        main["listings"] = [
+            {k: r[k] for k in ("id", "name", "a", "b")} for r in group
+        ]
+        for key in ("a", "b", "promo"):
+            main[key] = min((r[key] for r in group if r[key]), default=None)
+        for store in ("a", "b"):
+            days = {}
+            for row in group:
+                for day, price in row["trend"][store]:
+                    days[day] = min(price, days.get(day, price))
+            main["trend"][store] = sorted(days.items())
+        for r in group[1:]:
+            del by_id[r["id"]]
+    return list(by_id.values())

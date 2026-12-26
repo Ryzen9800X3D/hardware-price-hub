@@ -49,15 +49,15 @@ def parse_options(html):
         attrs, text = m.group(1), m.group(2)
         if 'disabled' in attrs or 'class=bf' in attrs:
             continue
-        # 提取價格：$1190 或 $1,190
-        price_m = re.search(r'\$\s*([\d,]+)', text)
+        # 品名可能含原價或贈品價值，只取逗號後的售價欄。
+        price_m = re.search(r',\s*\$\s*([0-9]+(?:,[0-9]{3})*)', text)
         if not price_m:
             continue
         price = int(price_m.group(1).replace(',', ''))
         if price < 300:
             continue
         # 品名：去掉 $price 與標記後的文字
-        title = re.sub(r',\s*\$[\d,]+.*$', '', text).strip()
+        title = text[:price_m.start()].strip()
         if not title or len(title) < 5:
             continue
         # 提取標記
@@ -88,11 +88,8 @@ def collect(category=None):
     count = 0
     with httpx.Client(headers={"User-Agent": USER_AGENT}, verify=False, timeout=30) as client:
         raw = fetch_page(client, f"{BASE}/evaluate.php")
-        # Big5 解碼（errors=replace 防個別字元失敗）
-        try:
-            html = raw.decode('big5')
-        except UnicodeDecodeError:
-            html = raw.decode('big5', errors='replace')
+        # CP950 支援原價屋使用的 Big5 擴充字（例如「宏碁」）。
+        html = raw.decode("cp950", errors="replace")
 
     products = parse_options(html)
     print(f"[coolpc] parsed {len(products)} options")

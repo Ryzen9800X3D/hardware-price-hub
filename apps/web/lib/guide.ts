@@ -43,6 +43,8 @@ export const categories = {
 export type Cat = keyof typeof categories;
 type Raw = {
   id: string;
+  aliases?: string[];
+  listings?: { id: string; name: string; a: number | null; b: number | null }[];
   cat: Cat;
   name: string;
   brand: string;
@@ -56,7 +58,12 @@ export const money = (n: number | null) => (n ? "NT$" + fmt(n) : "—");
 export const norm = (s: string) =>
   s.toLowerCase().replace(/[^a-z0-9\u4e00-\u9fff]/g, "");
 export function describe(p: Raw) {
-  const s = p.name.normalize("NFKC").replace(/[{}]/g, " ").trim();
+  const name = p.name
+    .replace("宏�痋aAcer", "宏碁｛Acer")
+    .replace("Cen4", "Gen4");
+  const raw = name.normalize("NFKC");
+  const s = raw.replace(/[{}]/g, " ").replace(/\s+/g, " ").trim();
+  const label = raw.split("}")[0].replace("{", " ").replace(/\s+/g, " ").trim();
   const price = Math.min(p.a || Infinity, p.b || Infinity);
   const cap = s.match(/(\d+)\s*(T|G)B?(?![a-z])/i);
   const gb = cap ? +cap[1] * (cap[2].toUpperCase() === "T" ? 1000 : 1) : 0;
@@ -75,6 +82,7 @@ export function describe(p: Raw) {
         /(?:AMD\s*)?Ryzen\s*[3579]\s*\d{4}\w*|(?:Intel\s*)?Core\s*(?:Ultra\s*\d\s*\d+\w*(?: Plus)?|i\d-?\s*\d+\w*)/i,
       )?.[0] || title;
     title = title.replace(/Ryzen(\d)/i, "Ryzen $1");
+    amount = 0;
     image = /Intel|Core/i.test(title) ? 1 : 0;
     group = image ? "Intel" : "AMD";
     spec = [
@@ -91,6 +99,7 @@ export function describe(p: Raw) {
         /(?:RTX|GTX|RX)\s*\d{4}(?:\s*(?:Ti Super|Ti|Super|XTX|XT LP|XT|GRE|D v2|D\b))?|Arc\s*[AB]\d{3}/i,
       )?.[0] || "";
     title = chip
+      .replace(/TI$/, "Ti")
       .replace(/([A-Z])(\d{4})/, "$1 $2")
       .replace(/(\d)([A-Z])/, "$1 $2");
     group = /^RX/i.test(chip) ? "AMD" : /^Arc/i.test(chip) ? "Intel" : "NVIDIA";
@@ -100,7 +109,7 @@ export function describe(p: Raw) {
       amount = board?.gb || 0;
     }
     spec = [
-      s.split(/\s|RTX|RX|GTX/i)[0],
+      label.split(/\s*\(std:|\/三風扇|\/std:/i)[0],
       amount ? amount + " GB" : "",
       s.match(/[\d.]+cm/i)?.[0],
     ]
@@ -110,24 +119,24 @@ export function describe(p: Raw) {
     image = 3;
     group =
       s.match(/Gen\s*\d/i)?.[0] ||
-      (/PCIe 4/i.test(s) ? "Gen4" : /SATA/i.test(s) ? "SATA" : "NVMe");
+      (s.match(/PCIe\s*([345])/i)?.[1]
+        ? "Gen" + s.match(/PCIe\s*([345])/i)?.[1]
+        : /SATA/i.test(s)
+          ? "SATA"
+          : "NVMe");
     metric = Number(s.match(/讀(?:取)?[: ]*(\d+)/)?.[1] || 0);
     const write = s.match(/寫(?:入)?[: ]*(\d+)/)?.[1];
     const speeds = metric
       ? "讀 " + fmt(metric) + (write ? " / 寫 " + fmt(+write) : "") + " MB/s"
       : "";
-    title = title
-      .replace("宏�痋aAcer", "Acer")
-      .split(/Gen[345]|PCIe|讀/)[0]
-      .trim();
+    title = label
+      .split(/Gen[345]|PCIe|讀/i)[0]
+      .trim()
+      .replace(/\/$/, "");
 
-    spec = [
-      group,
-      gb + " GB",
-      speeds,
-      s.match(/[QT]LC/i)?.[0],
-      s.match(/22(?:30|42|80)/)?.[0],
-    ]
+    if (s.includes("含散熱片") && !title.includes("含散熱片"))
+      title += " 含散熱片";
+    spec = [group, gb + " GB", speeds, s.match(/22(?:30|42|80)/)?.[0]]
       .filter(Boolean)
       .join(" · ");
   } else if (cat === "ram") {
@@ -140,14 +149,10 @@ export function describe(p: Raw) {
       (/\bNB\b|SO-?DIMM/i.test(s) ? " 筆電" : " 桌機");
     const pair = s.match(/(\d+)GB?\s*[*x×]\s*(\d)/i);
     if (pair) amount = +pair[1] * +pair[2];
-    title =
-      s.split(/\s|\d+G|DDR/i)[0] +
-      " " +
-      amount +
-      "GB " +
-      speed?.[1] +
-      "-" +
-      metric;
+    title = s
+      .replace(/\(獸獵者\)|\(科賦\)/g, "")
+      .replace(/\s*\((?:雙通道?)?\d+GB?[*X×]\d\)/i, "")
+      .trim();
     spec = [
       group,
       pair ? pair[1] + "GB × " + pair[2] : "",
@@ -166,7 +171,8 @@ export function describe(p: Raw) {
     ]
       .filter(Boolean)
       .join(" · ");
-    title = title.split(/雙8|銅牌|金牌|全模/)[0].trim();
+    title = label.split(/\s*\((?:80|MIT台灣|ATX\/)|【/)[0].trim();
+    if (/}\s*白色版/.test(raw)) title += " 白色版";
     if (!title.includes(group)) title += " " + group;
   }
   const power = cat === "psu" ? powerInfo(s, metric) : null;
@@ -183,6 +189,7 @@ export function describe(p: Raw) {
   const rank = value ? (bench ? value : 1 / value) : 0;
   return {
     ...p,
+    name,
     price,
     title,
     group,
@@ -203,6 +210,7 @@ export function describe(p: Raw) {
     search: norm(
       (power?.summary || "") +
         s +
+        (p.listings?.map((r) => r.name).join(" ") || "") +
         p.brand +
         title +
         spec +

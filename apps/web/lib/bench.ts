@@ -48,6 +48,17 @@ export function boardMemory(s: string) {
       gb: 16,
       url: "https://www.gigabyte.com/Graphics-Card/GV-N506TIXEB-16GD/sp?lan=en",
     };
+  const model = s.match(
+    /^(?:ZOTAC|INNO3D)\s+RTX\s*(5050|5060|5070)(?!\s*TI|\d)/i,
+  )?.[1];
+  if (model)
+    return {
+      gb: model === "5070" ? 12 : 8,
+      url:
+        "https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-" +
+        model +
+        (model === "5050" ? "/" : "-family/"),
+    };
   return null;
 }
 

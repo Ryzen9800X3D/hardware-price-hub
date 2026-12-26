@@ -6,8 +6,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "test": "tsx --test memory_test.ts",
-    "audit:memory": "tsx scope_check.ts"
+    "test": "tsx --test memory_test.ts bench.test.ts power.test.ts",
+    "audit:memory": "tsx scope_check.ts",
+    "audit:catalog": "tsx audit.ts"
   },
   "dependencies": {
     "lucide-react": "^1.96.0",

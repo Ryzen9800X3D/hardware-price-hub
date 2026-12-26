@@ -26,3 +26,30 @@ class CatalogTest(TestCase):
             ("ssd", "NVIDIA DGX Spark GB10 / 128G / Gen4 4TB SSD"),
         ]:
             self.assertFalse(eligible(cat, title), title)
+
+    def test_coolpc_offer_price(self):
+        from collectors.coolpc import parse_options
+        rows = parse_options(
+            '<OPTION value=1>電源 750W 原價$3190, $2,790 ◆ ★</OPTION>'
+            '<OPTION value=2>贈品價值 $999</OPTION>'
+        )
+        self.assertEqual([(r["title"], r["price"]) for r in rows], [("電源 750W 原價$3190", 2790)])
+
+    def test_reviewed_groups(self):
+        from catalog import consolidate
+        from reviewed import GROUPS
+        keys = [key for pair in GROUPS for key in pair]
+        self.assertEqual(len(keys), len(set(keys)))
+        left, right = GROUPS[0]
+        def make(key, a, b):
+            return dict(id=key, cat="cpu", name=key, a=a, b=b, promo=None,
+                        trend={"a": [["2026-12-26", a]] if a else [],
+                               "b": [["2026-12-26", b]] if b else []})
+        item, other = consolidate([make(right, 4100, None), make(left, None, 4300),
+                                   make("different", 4100, None)])
+        self.assertEqual((item["id"], item["a"], item["b"]), (left, 4100, 4300))
+        self.assertEqual(item["aliases"], [right])
+        self.assertEqual(other["id"], "different")
+        item, = consolidate([make(left, 4400, None), make(right, 4190, None)])
+        self.assertEqual(item["trend"]["a"], [("2026-12-26", 4190)])
+        self.assertEqual(item["a"], 4190)

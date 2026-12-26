@@ -38,3 +38,29 @@ assert.notEqual(
   diskMark("9100 PRO 2TB 含散熱片", 2000)?.score,
   diskMark("9100 PRO 2TB", 2000)?.score,
 );
+
+const sample = (cat: "gpu" | "ssd" | "ram" | "psu", name: string) =>
+  describe({
+    cat,
+    name,
+    brand: "",
+    id: "test",
+    a: 2000,
+    b: null,
+    trend: { a: [], b: [] },
+  });
+assert.equal(sample("gpu", "ZOTAC RTX5070 Twin Edge OC").amount, 12);
+assert.equal(sample("gpu", "ZOTAC RTX5060 Ti OC").amount, 0);
+assert.equal(sample("ssd", "三星｛9100 PRO 1TB｝/PCIe 5.0").group, "Gen5");
+assert.match(
+  sample("ssd", "三星｛990 PRO 2TB｝含散熱片/Gen4").title,
+  /含散熱片/,
+);
+assert.notEqual(
+  sample("psu", "｛SAMA P1000(1000W) 黑｝金牌").title,
+  sample("psu", "｛SAMA P1000(1000W) 白｝金牌").title,
+);
+assert.notEqual(
+  sample("ram", "KLEVV 32GB DDR5-6000 CL30 CRAS V").title,
+  sample("ram", "KLEVV 32GB DDR5-6000 CL30 BOLT V").title,
+);
