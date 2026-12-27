@@ -1,3 +1,4 @@
+import { gaming } from "./gaming";
 import { powerInfo } from "./power";
 import { diskMark } from "./disk";
 import { memoryInfo } from "./memory";
@@ -9,7 +10,7 @@ export const categories = {
     "處理器",
     "CPU Mark",
     "每千元分數",
-    "CPU Mark 衡量綜合運算效能，遊戲另列 X3D 選項。請先確認主機板腳位。",
+    "CPU Mark 衡量綜合運算效能，遊戲表現另看 1080p 實測。請先確認主機板腳位。",
   ],
   gpu: [
     "GPU",
@@ -216,6 +217,7 @@ export function describe(p: Raw) {
     image,
     bench,
     benchmark,
+    game: gaming(cat, title, amount),
     disk,
     diskValue: disk ? cpValue(metric, price) : 0,
     board,
@@ -274,8 +276,8 @@ export function picks(cat: Cat, rows: Part[]) {
     if (cat === "cpu")
       pick(
         "遊戲取向",
-        (p) => (/X3D/i.test(p.name) ? low(p) : 0),
-        () => "優先挑選價格較低的 X3D",
+        (p) => p.game?.score || 0,
+        (p) => p.game!.label,
       );
     else
       pick(

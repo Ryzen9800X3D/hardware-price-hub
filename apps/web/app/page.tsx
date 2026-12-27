@@ -1,5 +1,7 @@
 "use client";
 
+import { gameScore, modes } from "../lib/gaming";
+import { GameLine, GameResults, GameSource } from "./games";
 import { spl, tiers, checkedPower } from "../lib/power";
 import { diskList } from "../lib/disk";
 import { checked, lists } from "../lib/bench";
@@ -167,15 +169,17 @@ export default function Home() {
       )
       .sort(
         (a, b) =>
-          (order === "tier"
-            ? a.power.order - b.power.order
-            : order === "rank"
-              ? b.rank - a.rank
-              : order === "diskValue"
-                ? b.diskValue - a.diskValue
-                : order === "metric"
-                  ? b.metric - a.metric
-                  : 0) || a.price - b.price,
+          (Object.hasOwn(modes, order)
+            ? gameScore(b.game, order) - gameScore(a.game, order)
+            : order === "tier"
+              ? a.power.order - b.power.order
+              : order === "rank"
+                ? b.rank - a.rank
+                : order === "diskValue"
+                  ? b.diskValue - a.diskValue
+                  : order === "metric"
+                    ? b.metric - a.metric
+                    : 0) || a.price - b.price,
       );
   }, [
     items,
@@ -337,6 +341,9 @@ export default function Home() {
                   </>
                 )}
               </small>
+            )}
+            {(cat === "cpu" || cat === "gpu") && (
+              <GameSource cat={cat} rows={rows} />
             )}
           </div>
           <div className="stamp">
@@ -616,6 +623,7 @@ export default function Home() {
                           </strong>
                           <h3>{p.title}</h3>
                           <small>{p.spec}</small>
+                          <GameLine p={p} order={order} />
                           {p.power && (
                             <small className="powerLine">
                               <b data-tier={p.power.tier[0]}>
@@ -679,6 +687,15 @@ export default function Home() {
                   {cat === "ssd" && (
                     <option value="diskValue">每千元跑分最高</option>
                   )}
+                  {cat === "cpu" && (
+                    <option value="game">1080p 遊戲最高</option>
+                  )}
+                  {cat === "gpu" &&
+                    Object.entries(modes).map(([key, mode]) => (
+                      <option key={key} value={key}>
+                        {mode.name}最高
+                      </option>
+                    ))}
                   <option value="metric">{m}最高</option>
                   <option value="price">價格最低</option>
                 </select>
@@ -707,6 +724,7 @@ export default function Home() {
                         {p.title}{" "}
                         {p.bundleOnly && <b className="chipline">僅任搭</b>}
                         <small>{p.spec}</small>
+                        <GameLine p={p} order={order} />
                         {p.power && (
                           <small className="powerLine">
                             <b data-tier={p.power.tier[0]}>
@@ -817,7 +835,7 @@ export default function Home() {
               </p>
               <p>
                 {cat === "cpu"
-                  ? "遊戲取向挑選低價 X3D 型號，未使用遊戲實測排名。"
+                  ? "遊戲取向依 1080p 遊戲實測指數挑選，略過已推薦的型號與僅任搭商品。"
                   : cat === "gpu"
                     ? "大顯存款挑選標示至少 16 GB 的低價型號。"
                     : tip}
@@ -858,6 +876,7 @@ export default function Home() {
                   <p>
                     {m} {metric(p)}　{v} {value(p)}
                   </p>
+                  <GameResults p={p} />
                   <strong>{money(p.price)}</strong>　
                   {p.bundleOnly
                     ? "任搭價"
@@ -1075,6 +1094,7 @@ export default function Home() {
                   {categories[panel.cat][2]}　{metric(panel)}　 ·　{" "}
                   {categories[panel.cat][3]}　{value(panel)}
                 </p>
+                <GameResults p={panel} />
                 <p>{categories[panel.cat][4]}</p>
                 {!panel.bundleOnly && (
                   <details>

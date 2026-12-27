@@ -915,3 +915,24 @@ dialog .art {
   color: #8f5006;
   background: #ffedc8;
 }
+.gameResults {
+  margin: 12px 0;
+  font-size: 14px;
+}
+.gameResults table {
+  width: 100%;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.gameResults caption {
+  text-align: left;
+  color: var(--sub);
+  margin: 6px 0;
+}
+.gameResults th:first-child {
+  text-align: left;
+}
+.gameResults td {
+  padding: 4px 0;
+  color: var(--blue);
+}

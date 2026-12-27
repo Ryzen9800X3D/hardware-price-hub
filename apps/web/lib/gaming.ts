@@ -1,0 +1,31 @@
+import snapshot from "./gaming.json";
+const cpu = new Map(Object.entries(snapshot.cpu));
+const gpu = new Map(Object.entries(snapshot.gpu));
+type Game = { score: number; label: string; raster?: number[]; rt?: number[] };
+export function gaming(cat: string, title: string, gb: number): Game | null {
+  if (cat === "cpu") {
+    const score = cpu.get(title.replace(/^(AMD|Intel) /, ""));
+    return score ? { score, label: "1080p 遊戲指數 " + score + "%" } : null;
+  }
+  if (cat !== "gpu") return null;
+  const hit = gpu.get(title.toUpperCase() + " " + gb + "GB");
+  return hit
+    ? {
+        ...hit,
+        score: hit.raster[1],
+        label: "1440p 遊戲 " + hit.raster[1] + " FPS",
+      }
+    : null;
+}
+export const modes = {
+  hd: { name: "1080p 遊戲", index: 0 },
+  game: { name: "1440p 遊戲", index: 1 },
+  "4k": { name: "4K 遊戲", index: 2 },
+  rt: { name: "1440p 光追", index: 1 },
+};
+export function gameScore(game: Game | null, order: string) {
+  if (!game) return 0;
+  if (!game.raster) return game.score;
+  if (order === "rt") return game.rt?.[1] || 0;
+  return game.raster[modes[order as keyof typeof modes]?.index ?? 1];
+}
