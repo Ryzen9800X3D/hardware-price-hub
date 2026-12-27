@@ -9,6 +9,7 @@ from unittest.mock import patch
 import psycopg
 
 from db import insert_price_snapshot, upsert_listing
+from tom_scores import PREFIX, SNAPSHOT, scores
 from pipeline import DATABASE_URL, initialize, publish
 
 
@@ -30,14 +31,18 @@ class PipelineTest(TestCase):
             ]:
                 listing = upsert_listing(merchant, title, title, "")
                 insert_price_snapshot(listing, 14950, "bundle")
+            snapshot = json.loads(SNAPSHOT.read_text())
+            count = sum(1 for cat in ("cpu","gpu") for row in snapshot[cat].values() for _ in scores(cat,row))
             target = Path(folder) / "products.json"
             with patch.dict(os.environ, EXPORT_OUT=str(target)):
                 for _ in range(2):
                     publish(conn)
-                    self.assertEqual(conn.execute("SELECT count(*) FROM benchmark_scores").fetchone()[0], 408)
+                    self.assertEqual(conn.execute("SELECT count(*) FROM benchmark_scores").fetchone()[0], count)
                     self.assertEqual(conn.execute("SELECT count(*) FROM rigscope.benchmark_suites").fetchone()[0], 11)
-                    for suite, expected in [("gaming", 97), ("raster_1440", 96.4), ("rt_1440", 51.5)]:
-                        values = conn.execute("SELECT DISTINCT raw_value FROM rigscope.benchmark_results WHERE suite_id=%s", ("tom-2026-11-"+suite,)).fetchall()
+                    for suite, expected in [("gaming", snapshot["cpu"]["Ryzen 7 9800X3D"]["gaming"]),
+                                            ("raster_1440", snapshot["gpu"]["RTX 5070 12GB"]["raster"][1]),
+                                            ("rt_1440", snapshot["gpu"]["RTX 5070 12GB"]["rt"][1])]:
+                        values = conn.execute("SELECT DISTINCT raw_value FROM rigscope.benchmark_results WHERE suite_id=%s", (PREFIX+suite,)).fetchall()
                         self.assertEqual([float(r[0]) for r in values], [expected])
                     cpu, product = json.loads(target.read_text())["products"]
                     self.assertIn("9800X3D", cpu["name"])

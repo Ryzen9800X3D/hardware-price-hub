@@ -33,6 +33,14 @@ GitHub Actions 在 main 推送、手動觸發或每六小時執行。每次使�
 
 ## Tom’s Hardware 平測
 
-網站與 PostgreSQL 匯入器共用 `apps/web/lib/gaming.json`。資料來自 [CPU 榜（2026-11-20）](https://www.tomshardware.com/reviews/cpu-hierarchy,4312.html) 與 [GPU 榜（2026-11-18）](https://www.tomshardware.com/reviews/gpu-hierarchy,4388.html)。日期採頁面更新日，個別測試日期未知。CPU 的遊戲、單核、多核與兩種內顯解析度各自以榜首為 100%。9700X 和 7900X3D 分別歸入 Ryzen 7 和 Ryzen 9，105W 與指定 DDR4 組態獨立保存。GPU 保留各解析度光柵與光追的 FPS 和原表百分比。RTX 3050、3080 原表未分顯存，不套用至特定容量商品。
+網站與 PostgreSQL 匯入器共用 `apps/web/lib/gaming.json`。資料來自 [CPU 榜](https://www.tomshardware.com/reviews/cpu-hierarchy,4312.html) 與 [GPU 榜](https://www.tomshardware.com/reviews/gpu-hierarchy,4388.html)。日期採頁面更新日，個別測試日期未知。CPU 的遊戲、單核、多核與兩種內顯解析度各自以榜首為 100%。9700X 和 7900X3D 分別歸入 Ryzen 7 和 Ryzen 9，105W 與指定 DDR4 組態獨立保存。GPU 保留各解析度光柵與光追的 FPS 和原表百分比。RTX 3050、3080 原表未分顯存，不套用至特定容量商品。
 
-每次採集在同一筆交易內更新 `benchmark_scores` 的完整快照及 `rigscope.benchmark_results` 的商品對應。後者以晶片為參考，只有能匹配的商品才會列入。僅需更新既有資料庫跑分時，在設定好 DATABASE_URL 並初始化兩套資料表後執行 `python3 services/scraper/tom_scores.py`。報價更新不會下載新的平測。
+每次採集在同一筆交易內更新 `benchmark_scores` 的完整快照及 `rigscope.benchmark_results` 的商品對應。後者以晶片為參考，只有能匹配的商品才會列入。僅需更新既有資料庫跑分時，在設定好 DATABASE_URL 並初始化兩套資料表後執行 `python3 services/scraper/tom_scores.py`。
+
+### 定期更新
+
+GitHub Actions 的 `reviews.yml` 每天台北時間 05:17 執行，也支援手動執行及更新抓取程式時自動測試。CPU 與 GPU 榜都通過檢查才會替換快照。日期倒退、欄位變更、原有型號或測試樣本減少超過 15%、FPS 和指數矛盾時，工作流程會報錯並保留上次成功的版本。
+
+有變更時先跑 PostgreSQL 匯入、前端測試和建置，再由 GitHub Actions 將快照推送到 main。排程需要儲存庫允許工作流程寫入內容。既有 Pages 排程每六小時重新建置，會在下一輪採用最新快照。這個排程只更新 Tom’s Hardware CPU 與 GPU 評測。
+
+本機可用 `python3 services/scraper/refresh_reviews.py --check` 檢查差異，移除 `--check` 可更新快照。評測日期來自來源頁面，與採集時間分開。

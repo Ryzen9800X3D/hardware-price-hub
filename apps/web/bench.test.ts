@@ -92,12 +92,22 @@ const single = describe({ ...conditional, b: 16150 });
 assert.equal(single.price, 16150);
 assert.equal(single.bundleOnly, false);
 assert.ok(single.rank > 0);
+import reviews from "./lib/gaming.json";
 import { gaming, gameScore } from "./lib/gaming";
-assert.equal(gaming("cpu", "AMD Ryzen 7 9800X3D", 0)?.score, 97);
-assert.equal(gaming("cpu", "AMD Ryzen 9 9950X3D2", 0), null);
+assert.equal(
+  gaming("cpu", "AMD Ryzen 7 9800X3D", 0)?.score,
+  reviews.cpu["Ryzen 7 9800X3D"].gaming,
+);
+assert.equal(gaming("cpu", "AMD Ryzen 9 9950X3D99", 0), null);
 assert.equal(gaming("gpu", "RTX 5060 Ti", 0), null);
-assert.equal(gameScore(gaming("gpu", "RTX 5060 Ti", 8), "rt"), 26.6);
-assert.equal(gameScore(gaming("gpu", "RTX 5060 Ti", 16), "4k"), 40.2);
+assert.equal(
+  gameScore(gaming("gpu", "RTX 5060 Ti", 8), "rt"),
+  reviews.gpu["RTX 5060 TI 8GB"].rt[1],
+);
+assert.equal(
+  gameScore(gaming("gpu", "RTX 5060 Ti", 16), "4k"),
+  reviews.gpu["RTX 5060 TI 16GB"].raster[2],
+);
 import { withArcReferences, picks } from "./lib/guide";
 const refs = withArcReferences([]);
 assert.equal(refs.length, 6);
@@ -109,15 +119,30 @@ assert.ok(
 assert.equal(picks("gpu", refs).length, 0);
 const b580 = sample("gpu", "ASRock Intel ArcB580 12GB");
 assert.equal(b580.metric, 3055);
-assert.equal(b580.game?.score, 50.7);
+assert.equal(b580.game?.score, reviews.gpu["ARC B580 12GB"].raster[1]);
 assert.deepEqual(
   withArcReferences([b580]).filter((p) => p.title === "Arc B580"),
   [b580],
 );
 assert.equal(refs.find((p) => p.title === "Arc A770")?.amount, 0);
 import { cpuScores } from "./lib/gaming";
-assert.equal(cpuScores("AMD Ryzen 7 9850X3D")?.multi, 54.8);
-assert.equal(cpuScores("AMD Ryzen 5 8600G")?.igpu1080, 91);
-assert.equal(cpuScores("AMD Ryzen 7 9700X")?.multi, 45.4);
-assert.equal(gaming("gpu", "RTX 5070 Ti", 16)?.rtPct?.[1], 65.7);
-assert.equal(gaming("gpu", "RTX 5090", 32)?.raster?.[1], 167.3);
+assert.equal(
+  cpuScores("AMD Ryzen 7 9850X3D")?.multi,
+  reviews.cpu["Ryzen 7 9850X3D"].multi,
+);
+assert.equal(
+  cpuScores("AMD Ryzen 5 8600G")?.igpu1080,
+  reviews.cpu["Ryzen 5 8600G"].igpu1080,
+);
+assert.equal(
+  cpuScores("AMD Ryzen 7 9700X")?.multi,
+  reviews.cpu["Ryzen 7 9700X"].multi,
+);
+assert.equal(
+  gaming("gpu", "RTX 5070 Ti", 16)?.rtPct?.[1],
+  reviews.gpu["RTX 5070 TI 16GB"].rtPct[1],
+);
+assert.equal(
+  gaming("gpu", "RTX 5090", 32)?.raster?.[1],
+  reviews.gpu["RTX 5090 32GB"].raster[1],
+);

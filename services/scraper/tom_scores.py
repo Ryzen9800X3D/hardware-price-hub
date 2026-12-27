@@ -10,10 +10,9 @@ from catalog import cpu_name, eligible
 
 SNAPSHOT = Path(__file__).resolve().parents[2] / "apps/web/lib/gaming.json"
 SOURCE = "TomsHardware"
-DATES = {"cpu": "2026-11-20", "gpu": "2026-11-18"}
 URLS = {k: f"https://www.tomshardware.com/reviews/{k}-hierarchy,{n}.html"
         for k, n in (("cpu", 4312), ("gpu", 4388))}
-PREFIX = "tom-2026-11-"
+PREFIX = "tom-current-"
 RES = ["1080", "1440", "4k"]
 
 
@@ -47,11 +46,17 @@ def scores(cat, entry):
 
 
 def clear_matches(conn):
-    conn.execute(text("DELETE FROM rigscope.benchmark_results WHERE suite_id LIKE 'tom-2026-11-%'"))
+    for prefix in ("tom-2026-11-", PREFIX):
+        conn.execute(text("""DELETE FROM rigscope.benchmark_results
+            WHERE suite_id LIKE :pattern AND scope='chip_reference'"""), {"pattern": prefix+"%"})
+    conn.execute(text("""DELETE FROM rigscope.benchmark_suites s
+        WHERE source_name='TomsHardware' AND suite_id LIKE 'tom-2026-11-%'
+        AND NOT EXISTS (SELECT FROM rigscope.benchmark_results b WHERE b.suite_id=s.suite_id)"""))
 
 
 def load(conn):
     data = json.loads(SNAPSHOT.read_text())
+    dates = data.pop("dates")
     source = conn.execute(text("SELECT id FROM benchmark_sources WHERE name='TomsHardware'")).scalar_one()
     conn.execute(text("""INSERT INTO rigscope.scenarios VALUES
         ('cpu','igpu720','內顯 720p',4),('cpu','igpu1080','內顯 1080p',5),
@@ -69,23 +74,23 @@ def load(conn):
                     SELECT id,:brand,:name,jsonb_build_object('tom_model',CAST(:token AS text)) FROM categories
                     WHERE slug=:cat RETURNING id"""), dict(brand=brand, name=name, token=token, cat=cat)).scalar_one()
             conn.execute(text("""DELETE FROM benchmark_scores WHERE source_id=:src AND canonical_product_id=:pid
-                AND measured_at=:date"""), dict(src=source, pid=pid, date=DATES[cat]))
+                AND measured_at=:date"""), dict(src=source, pid=pid, date=dates[cat]))
             for key, raw, pct in scores(cat, entry):
                 if pct == 100:
                     refs[key] = (name, raw)
                 conn.execute(text("""INSERT INTO benchmark_scores
                     (canonical_product_id,source_id,metric_key,raw_value,normalized_score,source_url,measured_at)
                     VALUES (:pid,:src,:key,:raw,:pct,:url,:date)"""),
-                    dict(pid=pid, src=source, key=key, raw=raw, pct=pct, url=URLS[cat], date=DATES[cat]))
+                    dict(pid=pid, src=source, key=key, raw=raw, pct=pct, url=URLS[cat], date=dates[cat]))
         for key, (ref, base) in refs.items():
-            setup = ("9800X3D · Ultra · native · geometric mean" if cat == "gpu" else
-                     "RTX 5090 FE · 1080p · 17 games" if key == "gaming" else
+            setup = ("Ultra · geometric mean" if cat == "gpu" else
+                     "1080p gaming" if key == "gaming" else
                      "Integrated graphics" if key.startswith("igpu") else "CPU applications")
             conn.execute(text("""INSERT INTO rigscope.benchmark_suites
                 VALUES (:suite,:cat,:scenario,:version,:source,:url,:setup,:unit,true,:ref,:base)
                 ON CONFLICT (suite_id) DO UPDATE SET reference_value=excluded.reference_value,
-                reference_name=excluded.reference_name,test_setup=excluded.test_setup"""),
-                dict(suite=PREFIX+key, cat=cat, scenario=key.replace("raster_", "game_"), version=DATES[cat],
+                version_tag=excluded.version_tag,reference_name=excluded.reference_name,test_setup=excluded.test_setup"""),
+                dict(suite=PREFIX+key, cat=cat, scenario=key.replace("raster_", "game_"), version=dates[cat],
                      source=SOURCE, url=URLS[cat], setup=setup, unit="FPS" if cat=="gpu" else "%", ref=ref, base=base))
         for pid, title in conn.execute(text("SELECT product_id,model_name FROM rigscope.products WHERE category_code=:cat"), {"cat": cat}):
             entry = entries.get(model(cat, title))
@@ -93,7 +98,7 @@ def load(conn):
                 for key, raw, _ in scores(cat, entry):
                     conn.execute(text("""INSERT INTO rigscope.benchmark_results VALUES
                         (:suite,:pid,:cat,:raw,:date,'chip_reference')"""),
-                        dict(suite=PREFIX+key, pid=pid, cat=cat, raw=raw, date=DATES[cat]))
+                        dict(suite=PREFIX+key, pid=pid, cat=cat, raw=raw, date=dates[cat]))
 
 
 if __name__ == "__main__":

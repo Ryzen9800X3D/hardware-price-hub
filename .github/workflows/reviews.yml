@@ -1,0 +1,74 @@
+name: Refresh Tom's Hardware reviews
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/reviews.yml'
+      - 'services/scraper/refresh_reviews.py'
+  schedule:
+    - cron: '17 21 * * *' # 05:17 Asia/Taipei
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: tom-reviews
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: hwprice
+          POSTGRES_PASSWORD: hwprice2027
+          POSTGRES_DB: reviews_test
+        ports:
+          - 5432:5432
+        options: --health-cmd "pg_isready -U hwprice" --health-interval 5s --health-timeout 5s --health-retries 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r services/scraper/requirements.txt
+      - run: python -m unittest discover -s services/scraper -p test_reviews.py
+      - name: Fetch and validate both hierarchies
+        id: fetch
+        run: |
+          python services/scraper/refresh_reviews.py
+          if ! git diff --quiet -- apps/web/lib/gaming.json; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Verify database import twice
+        if: steps.fetch.outputs.changed == 'true'
+        env:
+          DATABASE_URL: postgresql://hwprice:hwprice2027@localhost:5432/reviews_test
+        run: python services/scraper/test_pipeline.py
+      - uses: actions/setup-node@v4
+        if: steps.fetch.outputs.changed == 'true'
+        with:
+          node-version: '20'
+      - name: Check web compatibility
+        if: steps.fetch.outputs.changed == 'true'
+        working-directory: apps/web
+        run: |
+          npm ci
+          npm test
+          NEXT_PUBLIC_BASE_PATH=/hardware-price-hub npm run build
+      - name: Save validated snapshot for the next scheduled Pages build
+        if: steps.fetch.outputs.changed == 'true'
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- apps/web/lib/gaming.json
+          git commit -m "自動更新 Tom's Hardware CPU 與 GPU 評測" -- apps/web/lib/gaming.json
+          git fetch origin main
+          git merge-base --is-ancestor origin/main HEAD
+          git push origin HEAD:main

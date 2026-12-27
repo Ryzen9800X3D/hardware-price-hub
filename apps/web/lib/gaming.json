@@ -1,4 +1,8 @@
 {
+  "dates": {
+    "cpu": "2026-11-20",
+    "gpu": "2026-11-18"
+  },
   "cpu": {
     "Ryzen 7 9850X3D": {
       "gaming": 100.0,
@@ -48,7 +52,9 @@
       "multi": 91.9
     },
     "Ryzen 9 7900X3D": {
-      "gaming": 77.1
+      "gaming": 77.1,
+      "single": 83.0,
+      "multi": 58.9
     },
     "Ryzen 9 9950X": {
       "gaming": 76.9,
@@ -163,10 +169,6 @@
     "Ryzen 5 9600X (105W)": {
       "single": 88.9,
       "multi": 40.1
-    },
-    "Ryzen 9 7900X3D": {
-      "single": 83.0,
-      "multi": 58.9
     },
     "Core i5-13400F": {
       "single": 74.0,

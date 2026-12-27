@@ -1,5 +1,11 @@
 import type { Part } from "../lib/guide";
-import { gameScore, modes, cpuModes } from "../lib/gaming";
+import {
+  reviewDates,
+  cpuLeader,
+  gameScore,
+  modes,
+  cpuModes,
+} from "../lib/gaming";
 
 export function GameSource({
   cat,
@@ -22,16 +28,22 @@ export function GameSource({
       >
         Tom’s Hardware ↗
       </a>{" "}
-      ·{" "}
+      · {reviewDates[cat].replaceAll("-", "/")} ·{" "}
       {cpu
-        ? "2026/11/20 · 1080p 遊戲指數以 Ryzen 7 9850X3D 為 100%"
-        : "2026/11/18 · Ultra 畫質，預設顯示 1440p 一般渲染，可切換排序查看光追"}{" "}
+        ? `1080p 遊戲指數以 ${cpuLeader("gaming")} 為 100%`
+        : "Ultra 畫質，預設顯示 1440p 一般渲染，可切換排序查看光追"}{" "}
       · {rows.filter((p) => p.game).length}/{rows.length} 筆有遊戲實測
       <details>
         <summary>測試平台與指數基準</summary>
         {cpu
-          ? "1080p High／Ultra，RTX 5090 FE，17 款遊戲。單核以 Core Ultra 7 270K Plus、多核以 Ryzen 9 9950X3D2、內顯以 Ryzen 7 8700G 為各項 100%。"
-          : "Ryzen 7 9800X3D、32 GB DDR5-6000 CL30，原生 Ultra，未開升頻與畫格生成。光柵 11 款、光追 8 款遊戲取幾何平均。各解析度及模式以 RTX 5090 為 100%。"}
+          ? `單核以 ${cpuLeader("single")}、多核以 ${cpuLeader("multi")}、內顯 1080p 以 ${cpuLeader("igpu1080")} 為各項 100%。`
+          : "各解析度與渲染模式以該項最快顯卡為 100%。"}
+        {cpu &&
+          reviewDates.cpu === "2026-11-20" &&
+          " 1080p High／Ultra，RTX 5090 FE，17 款遊戲。"}
+        {!cpu &&
+          reviewDates.gpu === "2026-11-18" &&
+          " Ryzen 7 9800X3D、32 GB DDR5-6000 CL30，原生 Ultra，未開升頻與畫格生成。光柵 11 款、光追 8 款遊戲取幾何平均，基準為 RTX 5090。"}
       </details>
     </small>
   );
@@ -83,7 +95,7 @@ export function GameResults({ p }: { p: Part }) {
       <b>Tom’s Hardware · 遊戲實測</b>
       {g.raster && g.rt ? (
         <table>
-          <caption>Ultra 畫質 · FPS／相對 RTX 5090</caption>
+          <caption>Ultra 畫質 · FPS／相對該項榜首</caption>
           <thead>
             <tr>
               <th>渲染</th>
@@ -109,7 +121,9 @@ export function GameResults({ p }: { p: Part }) {
           </tbody>
         </table>
       ) : (
-        <p>{g.label}（Ryzen 7 9850X3D 為 100%）</p>
+        <p>
+          {g.label}（{cpuLeader("gaming")} 為 100%）
+        </p>
       )}
       {p.title === "Arc B580" && (
         <p>

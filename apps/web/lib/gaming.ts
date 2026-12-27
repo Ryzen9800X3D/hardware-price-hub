@@ -10,6 +10,10 @@ const cpu = new Map<string, CpuScores>(Object.entries(snapshot.cpu));
 export function cpuScores(title: string) {
   return cpu.get(title.replace(/^(AMD|Intel) /, "")) ?? null;
 }
+export const reviewDates = snapshot.dates;
+export function cpuLeader(key: keyof CpuScores) {
+  return [...cpu].find(([, r]) => r[key] === 100)?.[0] ?? "榜首";
+}
 const gpu = new Map(Object.entries(snapshot.gpu));
 type Game = {
   score: number;
