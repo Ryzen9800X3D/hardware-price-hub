@@ -1,6 +1,6 @@
 # Hardware Price Hub
 
-[製作與資料查證手冊](skills/hardware-price-hub/references/guide.md) · [Hermes 維護技能](skills/hardware-price-hub/SKILL.md)
+[製作與資料查證手冊](skills/hardware-price-hub/references/guide.md) · [Hermes 維護技能](skills/hardware-price-hub/SKILL.md) · [獨立資料查證技能](skills/source-verification/SKILL.md)
 
 [線上比價](https://ryzen9800x3d.github.io/hardware-price-hub/) 只收錄 CPU、GPU、SSD、RAM、POWER 五類零件。依預算與規格提供選購建議，支援原價屋與欣亞報價、收藏及同類別最多三款比較。
 
