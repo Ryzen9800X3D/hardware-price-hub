@@ -16,15 +16,20 @@ const scores = new Map(
   Object.entries(snapshot).map(([name, score]) => [key(name), { name, score }]),
 );
 
+export const arcModels = steelNomad.filter((row) =>
+  row.name.startsWith("Intel Arc "),
+);
 const graphics = new Map(
   steelNomad.map((row) => {
     const model = row.name
-      .replace(/^(NVIDIA GeForce |AMD Radeon )/, "")
+      .replace(/^(NVIDIA GeForce |AMD Radeon |Intel )/, "")
       .replace(/ [0-9]+ GB$/, "");
     return [
       key(model) + ":" + row.gb,
       {
-        name: model + " " + row.gb + " GB",
+        name: row.gb
+          ? model + " " + row.gb + " GB"
+          : model + "（UL 未分顯存版本）",
         score: row.score,
         url:
           "https://benchmarks.ul.com/hardware/gpu/" +
@@ -37,7 +42,12 @@ const graphics = new Map(
 
 export function lookup(cat: string, title: string, gb: number) {
   const k = key(title);
-  if (cat === "gpu") return graphics.get(k + ":" + gb) ?? null;
+  if (cat === "gpu")
+    return (
+      graphics.get(
+        k + ":" + (k === "arca770" && [8, 16].includes(gb) ? 0 : gb),
+      ) ?? null
+    );
   if (cat !== "cpu" || !/^(ryzen|core)/.test(k)) return null;
   const hit = scores.get(k);
   if (!hit) return null;

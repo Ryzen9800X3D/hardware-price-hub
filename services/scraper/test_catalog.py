@@ -6,6 +6,7 @@ class CatalogTest(TestCase):
     def test_parts(self):
         for cat, title in [
             ("gpu", "RTX 5070 12GB GDDR7"),
+            ("gpu", "Intel Arc B580 12GB GDDR6"),
             ("cpu", "AMD Ryzen7 7800X3D【8核16緒】"),
             ("ssd", "ADATA LEGEND 860 1TB/M.2 PCIe Gen4"),
             ("ram", "32GB(16GB*2) DDR5-6000"),

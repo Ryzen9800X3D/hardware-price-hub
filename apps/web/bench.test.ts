@@ -98,3 +98,20 @@ assert.equal(gaming("cpu", "AMD Ryzen 9 9950X3D2", 0), null);
 assert.equal(gaming("gpu", "RTX 5060 Ti", 0), null);
 assert.equal(gameScore(gaming("gpu", "RTX 5060 Ti", 8), "rt"), 26.6);
 assert.equal(gameScore(gaming("gpu", "RTX 5060 Ti", 16), "4k"), 40.2);
+import { withArcReferences, picks } from "./lib/guide";
+const refs = withArcReferences([]);
+assert.equal(refs.length, 6);
+assert.ok(
+  refs.every(
+    (p) => p.group === "Intel" && p.metric > 0 && p.unavailable && !p.rank,
+  ),
+);
+assert.equal(picks("gpu", refs).length, 0);
+const b580 = sample("gpu", "ASRock Intel ArcB580 12GB");
+assert.equal(b580.metric, 3055);
+assert.equal(b580.game?.score, 50.7);
+assert.deepEqual(
+  withArcReferences([b580]).filter((p) => p.title === "Arc B580"),
+  [b580],
+);
+assert.equal(refs.find((p) => p.title === "Arc A770")?.amount, 0);

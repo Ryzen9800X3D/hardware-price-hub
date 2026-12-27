@@ -33,5 +33,11 @@
   {"name": "NVIDIA GeForce RTX 5060 Ti 16 GB", "gb": 16, "score": 3622},
   {"name": "NVIDIA GeForce RTX 5070", "gb": 12, "score": 5340},
   {"name": "NVIDIA GeForce RTX 5070 Ti", "gb": 16, "score": 6967},
-  {"name": "NVIDIA GeForce RTX 5080", "gb": 16, "score": 8938}
+  {"name": "NVIDIA GeForce RTX 5080", "gb": 16, "score": 8938},
+  {"name": "Intel Arc B570", "gb": 10, "score": 2647},
+  {"name": "Intel Arc B580", "gb": 12, "score": 3055},
+  {"name": "Intel Arc A770", "gb": 0, "score": 2972},
+  {"name": "Intel Arc A750", "gb": 8, "score": 2600},
+  {"name": "Intel Arc A580", "gb": 8, "score": 2187},
+  {"name": "Intel Arc A380", "gb": 6, "score": 786}
 ]

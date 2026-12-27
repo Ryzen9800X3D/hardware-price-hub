@@ -38,6 +38,7 @@ import {
   Cat,
   Part,
   describe,
+  withArcReferences,
   money,
   fmt,
   norm,
@@ -122,11 +123,12 @@ export default function Home() {
           )
           .map(describe);
         if (!parts.length) throw Error();
-        setAll(parts);
+        const catalog = withArcReferences(parts);
+        setAll(catalog);
         setStamp(data.updatedAt.slice(0, 16).replace("T", " "));
         const existing = read("fav");
         save(
-          parts
+          catalog
             .filter(
               (p) =>
                 existing.includes(p.id) ||
@@ -309,8 +311,9 @@ export default function Home() {
             {(cat === "cpu" || cat === "gpu" || cat === "ssd") && (
               <small className="benchsource">
                 {cat === "gpu" ? "3DMark Steel Nomad DX12" : "PassMark " + m} ·{" "}
-                {checked} 查核 · {rows.filter((p) => p.benchmark).length}/
-                {rows.length} 筆有分數　
+                {cat === "gpu" ? "2026-12-26～27" : checked} 查核 ·{" "}
+                {rows.filter((p) => p.benchmark).length}/{rows.length}{" "}
+                筆有分數　
                 {cat === "ssd" && (
                   <>
                     含 {rows.filter((p) => p.disk?.reference).length}{" "}
@@ -639,15 +642,17 @@ export default function Home() {
                           )}
                           <p>{reason}</p>
                           <div className="cost">
-                            {money(p.price)}{" "}
+                            {p.unavailable ? "暫無報價" : money(p.price)}{" "}
                             <span>
-                              {p.bundleOnly
-                                ? "任搭價"
-                                : p.a === p.b
-                                  ? "兩家同價"
-                                  : p.price === p.a
-                                    ? "原價屋"
-                                    : "欣亞數位"}
+                              {p.unavailable
+                                ? "未見現貨"
+                                : p.bundleOnly
+                                  ? "任搭價"
+                                  : p.a === p.b
+                                    ? "兩家同價"
+                                    : p.price === p.a
+                                      ? "原價屋"
+                                      : "欣亞數位"}
                             </span>
                             <ArrowUpRight />
                           </div>
@@ -658,6 +663,11 @@ export default function Home() {
                   })}
                 </div>
               </>
+            )}
+            {rows.some((p) => p.unavailable) && (
+              <p className="benchsource">
+                未見現貨的 Intel Arc 仍可比較效能，無報價時不計性價比。
+              </p>
             )}
             {rows.some((p) => p.bundleOnly) && (
               <p className="benchsource">
@@ -767,15 +777,17 @@ export default function Home() {
                         : money(p.b)}
                     </span>
                     <button className="price" onClick={() => open(p)}>
-                      {money(p.price)}
+                      {p.unavailable ? "暫無報價" : money(p.price)}
                       <small>
-                        {p.bundleOnly
-                          ? "任搭價"
-                          : p.a === p.b
-                            ? "兩家同價"
-                            : p.price === p.a
-                              ? "原價屋"
-                              : "欣亞數位"}
+                        {p.unavailable
+                          ? "未見現貨"
+                          : p.bundleOnly
+                            ? "任搭價"
+                            : p.a === p.b
+                              ? "兩家同價"
+                              : p.price === p.a
+                                ? "原價屋"
+                                : "欣亞數位"}
                       </small>
                     </button>
                     {heart(p)}
@@ -855,7 +867,7 @@ export default function Home() {
                     {p.title}{" "}
                     <b>
                       {p.bundleOnly ? "任搭 " : ""}
-                      {money(p.price)}
+                      {p.unavailable ? "暫無報價" : money(p.price)}
                     </b>
                     <ChevronRight />
                   </button>
@@ -877,16 +889,19 @@ export default function Home() {
                     {m} {metric(p)}　{v} {value(p)}
                   </p>
                   <GameResults p={p} />
-                  <strong>{money(p.price)}</strong>　
-                  {p.bundleOnly
-                    ? "任搭價"
-                    : p.a === p.b
-                      ? "兩家同價"
-                      : p.price === p.a
-                        ? "原價屋"
-                        : "欣亞數位"}
+                  <strong>{p.unavailable ? "暫無報價" : money(p.price)}</strong>
                   　
-                  {selected.some((x) => x.bundleOnly)
+                  {p.unavailable
+                    ? "未見現貨"
+                    : p.bundleOnly
+                      ? "任搭價"
+                      : p.a === p.b
+                        ? "兩家同價"
+                        : p.price === p.a
+                          ? "原價屋"
+                          : "欣亞數位"}
+                  　
+                  {selected.some((x) => x.bundleOnly || x.unavailable)
                     ? null
                     : p.price === Math.min(...selected.map((x) => x.price))
                       ? "最低價"
@@ -902,6 +917,11 @@ export default function Home() {
               <>
                 <Art p={panel} />
                 <h2>{panel.title}</h2>
+                {panel.unavailable && (
+                  <p>
+                    原價屋、欣亞均未見現貨報價。此型號僅供效能比較，不列入購買推薦。
+                  </p>
+                )}
                 {panel.listings ? (
                   <details>
                     <summary>
@@ -934,7 +954,11 @@ export default function Home() {
                             : "PassMark"}{" "}
                           · {panel.benchmark.name} ↗
                         </a>
-                        　{checked} 查核。
+                        　
+                        {panel.group === "Intel" && panel.cat === "gpu"
+                          ? "2026-12-27"
+                          : checked}{" "}
+                        查核。
                         {panel.disk ? (
                           <>
                             {panel.disk.reference
@@ -1080,7 +1104,7 @@ export default function Home() {
                     </div>
                   </>
                 )}
-                {!panel.bundleOnly && (
+                {!panel.unavailable && !panel.bundleOnly && (
                   <div className="detail">
                     <span>
                       原價屋 <b>{money(panel.a)}</b>
@@ -1096,7 +1120,7 @@ export default function Home() {
                 </p>
                 <GameResults p={panel} />
                 <p>{categories[panel.cat][4]}</p>
-                {!panel.bundleOnly && (
+                {!panel.unavailable && !panel.bundleOnly && (
                   <details>
                     <summary>查看每日最低價紀錄</summary>
                     {Array.from(

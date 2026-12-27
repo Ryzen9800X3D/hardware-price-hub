@@ -2,7 +2,7 @@ import { gaming } from "./gaming";
 import { powerInfo } from "./power";
 import { diskMark } from "./disk";
 import { memoryInfo } from "./memory";
-import { lookup, boardMemory, cpValue } from "./bench";
+import { arcModels, lookup, boardMemory, cpValue } from "./bench";
 
 export const categories = {
   cpu: [
@@ -117,14 +117,17 @@ export function describe(p: Raw) {
       .replace(/([A-Z])(\d{4})/, "$1 $2")
       .replace(/(\d)([A-Z])/, "$1 $2");
     group = /^RX/i.test(chip) ? "AMD" : /^Arc/i.test(chip) ? "Intel" : "NVIDIA";
-    amount = Number(s.match(/(\d{1,2})G(?:B|\b)/i)?.[1] || 0);
+    if (group === "Intel") title = "Arc " + chip.slice(-4).toUpperCase();
+    amount = Number(s.match(/(\d{1,2})\s*G(?:B|\b)/i)?.[1] || 0);
+    if (!amount && group === "Intel")
+      amount = arcModels.find((row) => row.name === "Intel " + title)?.gb || 0;
     if (!amount) {
       board = boardMemory(s);
       amount = board?.gb || 0;
     }
     spec = [
       label.split(/\s*\(std:|\/三風扇|\/std:/i)[0],
-      amount ? amount + " GB" : "",
+      amount ? amount + " GB" : title === "Arc A770" ? "8 GB 與 16 GB" : "",
       s.match(/[\d.]+cm/i)?.[0],
     ]
       .filter(Boolean)
@@ -195,6 +198,7 @@ export function describe(p: Raw) {
   const disk = cat === "ssd" ? diskMark(s, gb) : null;
   const benchmark = disk ?? (bench ? lookup(cat, title, amount) : null);
   if (bench || cat === "ssd") metric = benchmark?.score || 0;
+  const unavailable = !Number.isFinite(price);
   const value = bench
     ? bundleOnly
       ? 0
@@ -206,6 +210,7 @@ export function describe(p: Raw) {
   return {
     ...p,
     bundleOnly,
+    unavailable,
     name,
     price,
     title,
@@ -238,6 +243,27 @@ export function describe(p: Raw) {
   };
 }
 export type Part = ReturnType<typeof describe>;
+
+export function withArcReferences(parts: Part[]) {
+  const listed = new Set(
+    parts.filter((p) => p.cat === "gpu").map((p) => p.title),
+  );
+  return parts.concat(
+    arcModels
+      .filter((row) => !listed.has(row.name.slice(6)))
+      .map(({ name, gb }) =>
+        describe({
+          cat: "gpu",
+          brand: "Intel",
+          id: "ref-" + name.slice(-4),
+          name: name + (gb ? "" : "（顯存版本合併）"),
+          a: null,
+          b: null,
+          trend: { a: [], b: [] },
+        }),
+      ),
+  );
+}
 export function picks(cat: Cat, rows: Part[]) {
   const result: { p: Part; label: string; reason: string }[] = [];
   const used = new Set<string>();
@@ -247,7 +273,10 @@ export function picks(cat: Cat, rows: Part[]) {
     reason: (p: Part) => string,
   ) {
     const p = rows
-      .filter((p) => !p.bundleOnly && score(p) > 0 && !used.has(p.title))
+      .filter(
+        (p) =>
+          !p.unavailable && !p.bundleOnly && score(p) > 0 && !used.has(p.title),
+      )
       .sort((a, b) => score(b) - score(a) || a.price - b.price)[0];
     if (!p) return;
     used.add(p.title);

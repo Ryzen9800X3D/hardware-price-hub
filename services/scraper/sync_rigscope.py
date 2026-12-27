@@ -34,6 +34,7 @@ def parse_brand(title):
 
 # 晶片→VRAM 對照（第二層驗證：標題沒標 VRAM 或標錯時用晶片型號推定）
 VRAM_BY_CHIP = {
+    "ARCB580": 12, "ARCB570": 10, "ARCA750": 8, "ARCA580": 8, "ARCA380": 6,
     "RTX5090": 32, "RTX5080": 16, "RTX5070TI": 16, "RTX5070": 12, "RTX5060TI16": 16, "RTX5060TI8": 8,
     "RTX5060": 8, "RTX4090": 24, "RTX4080SUPER": 16, "RTX4080": 16, "RTX4070TISUPER": 16,
     "RTX4070TI": 12, "RTX4070SUPER": 12, "RTX4070": 12, "RTX4060TI8": 8, "RTX4060TI": 8, "RTX4060": 8,
@@ -87,7 +88,8 @@ def parse_specs(cat, title):
             else:
                 chip = f"RX {m.group(4)}" + (f" {m.group(5).upper()}" if m.group(5) else "")
         else:
-            chip = "未標註"
+            arc = re.search(r"Arc\s*([AB]\d{3})", t, re.I)
+            chip = "Arc " + arc.group(1).upper() if arc else "未標註"
         specs["chip"] = ("text", chip)
         # VRAM：三層解析（明確標註→晶片推定），無法解析則不寫入
         vram = parse_vram(t, chip if chip != "未標註" else None)

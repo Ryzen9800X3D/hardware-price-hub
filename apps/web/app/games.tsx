@@ -75,6 +75,19 @@ export function GameResults({ p }: { p: Part }) {
       ) : (
         <p>{g.label}（Ryzen 7 9850X3D 為 100%）</p>
       )}
+      {p.title === "Arc B580" && (
+        <p>
+          <a
+            href="https://www.computerbase.de/artikel/grafikkarten/arc-b580-treiber-test.100780/seite-2"
+            target="_blank"
+            rel="noreferrer"
+          >
+            ComputerBase 驅動實測 ↗
+          </a>
+          　1080p 從 6257 更新至 9175，一般渲染平均提升 16%，光追平均提升
+          29%。各遊戲差異大，這組增幅未套用到上表。
+        </p>
+      )}
     </div>
   );
 }
