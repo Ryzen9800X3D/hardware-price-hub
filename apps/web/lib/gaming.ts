@@ -1,10 +1,27 @@
 import snapshot from "./gaming.json";
-const cpu = new Map(Object.entries(snapshot.cpu));
+export const cpuModes = {
+  single: "單核",
+  multi: "多核",
+  igpu1080: "內顯 1080p",
+  igpu720: "內顯 720p",
+};
+type CpuScores = Partial<Record<keyof typeof cpuModes | "gaming", number>>;
+const cpu = new Map<string, CpuScores>(Object.entries(snapshot.cpu));
+export function cpuScores(title: string) {
+  return cpu.get(title.replace(/^(AMD|Intel) /, "")) ?? null;
+}
 const gpu = new Map(Object.entries(snapshot.gpu));
-type Game = { score: number; label: string; raster?: number[]; rt?: number[] };
+type Game = {
+  score: number;
+  label: string;
+  raster?: number[];
+  rt?: number[];
+  rasterPct?: number[];
+  rtPct?: number[];
+};
 export function gaming(cat: string, title: string, gb: number): Game | null {
   if (cat === "cpu") {
-    const score = cpu.get(title.replace(/^(AMD|Intel) /, ""));
+    const score = cpuScores(title)?.gaming;
     return score ? { score, label: "1080p 遊戲指數 " + score + "%" } : null;
   }
   if (cat !== "gpu") return null;

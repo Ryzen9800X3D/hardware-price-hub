@@ -115,3 +115,9 @@ assert.deepEqual(
   [b580],
 );
 assert.equal(refs.find((p) => p.title === "Arc A770")?.amount, 0);
+import { cpuScores } from "./lib/gaming";
+assert.equal(cpuScores("AMD Ryzen 7 9850X3D")?.multi, 54.8);
+assert.equal(cpuScores("AMD Ryzen 5 8600G")?.igpu1080, 91);
+assert.equal(cpuScores("AMD Ryzen 7 9700X")?.multi, 45.4);
+assert.equal(gaming("gpu", "RTX 5070 Ti", 16)?.rtPct?.[1], 65.7);
+assert.equal(gaming("gpu", "RTX 5090", 32)?.raster?.[1], 167.3);

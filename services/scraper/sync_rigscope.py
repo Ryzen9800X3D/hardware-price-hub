@@ -5,6 +5,7 @@ from datetime import datetime, time
 from zoneinfo import ZoneInfo
 from sqlalchemy import text
 from db import engine
+import tom_scores
 
 TW = ZoneInfo("Asia/Taipei")
 SUBTYPE = {"gpu": "desktop", "cpu": "desktop", "ram": "dimm", "ssd": "m2", "mb": "atx", "psu": "atx", "case": "tower", "cooler": "air", "desktop": "brand", "other": "misc"}
@@ -192,6 +193,7 @@ def main():
         conn.execute(text("INSERT INTO rigscope.categories VALUES ('other','其他',90) ON CONFLICT DO NOTHING"))
         conn.execute(text("INSERT INTO rigscope.subcategories VALUES ('other','misc','其他') ON CONFLICT DO NOTHING"))
         # 全量重建（FK 順序）
+        tom_scores.clear_matches(conn)
         for tbl in ["offers", "observations", "match_events", "listings", "import_runs",
                     "product_specs", "product_aliases", "products", "brands"]:
             conn.execute(text(f"DELETE FROM rigscope.{tbl}"))
@@ -302,6 +304,7 @@ def main():
                 VALUES (:rid,:lid,:pt,'base',:price,:stock,TRUE,NULL,NULL)"""),
                 {"rid": run_id, "lid": listing_id, "pt": ptype,
                  "price": r.price_ntd, "stock": "in_stock" if r.in_stock else "out"})
+        tom_scores.load(conn)
         print(f"runs: {len(runs)}, listings: {len(seen)}")
 
     print("sync done")

@@ -34,6 +34,11 @@ class PipelineTest(TestCase):
             with patch.dict(os.environ, EXPORT_OUT=str(target)):
                 for _ in range(2):
                     publish(conn)
+                    self.assertEqual(conn.execute("SELECT count(*) FROM benchmark_scores").fetchone()[0], 408)
+                    self.assertEqual(conn.execute("SELECT count(*) FROM rigscope.benchmark_suites").fetchone()[0], 11)
+                    for suite, expected in [("gaming", 97), ("raster_1440", 96.4), ("rt_1440", 51.5)]:
+                        values = conn.execute("SELECT DISTINCT raw_value FROM rigscope.benchmark_results WHERE suite_id=%s", ("tom-2026-11-"+suite,)).fetchall()
+                        self.assertEqual([float(r[0]) for r in values], [expected])
                     cpu, product = json.loads(target.read_text())["products"]
                     self.assertIn("9800X3D", cpu["name"])
                     self.assertEqual(cpu["bundle"], {"a": 14950, "b": 14950})

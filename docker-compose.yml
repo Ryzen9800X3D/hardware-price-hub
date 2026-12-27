@@ -26,6 +26,7 @@ services:
         condition: service_healthy
     volumes:
       - ./services/scraper:/repo/services/scraper:ro
+      - ./apps/web/lib/gaming.json:/repo/apps/web/lib/gaming.json:ro
       - ./db:/repo/db:ro
       - ./apps/web/public:/web_public
     working_dir: /repo/services/scraper

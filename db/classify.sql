@@ -9,7 +9,7 @@ WITH classified AS (
 SELECT id, raw_title, CASE
   -- 顯示卡(2)：RTX/GTX/GT 系列＋顯示卡/顯卡
   -- 硬排除：筆電/整機/品牌機型號/筆電系列/機殼配件/支架/線材/筆電CPU(H系)/舊卡(GT730/GT1030)/組合包(送鍵盤)
-  WHEN raw_title ~* '(RTX|GTX|GT)\s*\d{4}|RX\s?\d{3,4}|顯示卡|顯卡'
+  WHEN raw_title ~* '(RTX|GTX|GT)\s*\d{4}|RX\s?\d{3,4}|Arc\s*[AB]\d{3}|顯示卡|顯卡'
        AND raw_title !~ '筆電|筆記型|電競筆電|遊戲主機|電競主機|桌上型|整機|套裝|DIY機|電腦主機|工作站|電競電腦|電腦|MacBook|Mac |iPad|平板|\d+\.?\d*吋|\d{3,4}(H|HK|HQ|HX|HS)[/\s,]|PC($|[^A-Za-z0-9])|機殼|透側|透測|玻璃|U高|塔散|支架|支撐架|顯卡長|顯卡架|顯卡用|顯卡支撐|顯卡\d|直立|警報線|監視|延長線|AGENT|量子|ROG\s*GR|Infinite|Vivobook|Zenbook|ExpertBook|Chromebook|ROG\s*Flow|Predator|Helios|Nitro|Legion|Strix\s*G\s|TUF\s*Gaming\s*[AF]\d|MSI\s*Edge|GT730|GT1030|鍵盤|滑鼠|送.*鍵盤|買.*就送'
        AND (raw_title !~ '反向扇|風扇|連接線|傳輸線|線材|RPM|PWM' OR raw_title ~* '顯示卡|RTX|GTX|雙風扇|三風扇')
     THEN 'gpu'

@@ -1,6 +1,6 @@
 "use client";
 
-import { gameScore, modes } from "../lib/gaming";
+import { gameScore, modes, cpuModes } from "../lib/gaming";
 import { GameLine, GameResults, GameSource } from "./games";
 import { spl, tiers, checkedPower } from "../lib/power";
 import { diskList } from "../lib/disk";
@@ -171,17 +171,20 @@ export default function Home() {
       )
       .sort(
         (a, b) =>
-          (Object.hasOwn(modes, order)
-            ? gameScore(b.game, order) - gameScore(a.game, order)
-            : order === "tier"
-              ? a.power.order - b.power.order
-              : order === "rank"
-                ? b.rank - a.rank
-                : order === "diskValue"
-                  ? b.diskValue - a.diskValue
-                  : order === "metric"
-                    ? b.metric - a.metric
-                    : 0) || a.price - b.price,
+          (Object.hasOwn(cpuModes, order)
+            ? (b.cpuScores?.[order as keyof typeof cpuModes] || 0) -
+              (a.cpuScores?.[order as keyof typeof cpuModes] || 0)
+            : Object.hasOwn(modes, order)
+              ? gameScore(b.game, order) - gameScore(a.game, order)
+              : order === "tier"
+                ? a.power.order - b.power.order
+                : order === "rank"
+                  ? b.rank - a.rank
+                  : order === "diskValue"
+                    ? b.diskValue - a.diskValue
+                    : order === "metric"
+                      ? b.metric - a.metric
+                      : 0) || a.price - b.price,
       );
   }, [
     items,
@@ -698,7 +701,14 @@ export default function Home() {
                     <option value="diskValue">每千元跑分最高</option>
                   )}
                   {cat === "cpu" && (
-                    <option value="game">1080p 遊戲最高</option>
+                    <>
+                      <option value="game">1080p 遊戲最高</option>
+                      {Object.entries(cpuModes).map(([k, v]) => (
+                        <option key={k} value={k}>
+                          {v}最高
+                        </option>
+                      ))}
+                    </>
                   )}
                   {cat === "gpu" &&
                     Object.entries(modes).map(([key, mode]) => (

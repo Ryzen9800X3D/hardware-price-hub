@@ -1,5 +1,5 @@
 import type { Part } from "../lib/guide";
-import { gameScore, modes } from "../lib/gaming";
+import { gameScore, modes, cpuModes } from "../lib/gaming";
 
 export function GameSource({
   cat,
@@ -26,12 +26,27 @@ export function GameSource({
       {cpu
         ? "2026/11/20 · 1080p 遊戲指數以 Ryzen 7 9850X3D 為 100%"
         : "2026/11/18 · Ultra 畫質，預設顯示 1440p 一般渲染，可切換排序查看光追"}{" "}
-      · {rows.filter((p) => p.game).length}/{rows.length} 筆有實測
+      · {rows.filter((p) => p.game).length}/{rows.length} 筆有遊戲實測
+      <details>
+        <summary>測試平台與指數基準</summary>
+        {cpu
+          ? "1080p High／Ultra，RTX 5090 FE，17 款遊戲。單核以 Core Ultra 7 270K Plus、多核以 Ryzen 9 9950X3D2、內顯以 Ryzen 7 8700G 為各項 100%。"
+          : "Ryzen 7 9800X3D、32 GB DDR5-6000 CL30，原生 Ultra，未開升頻與畫格生成。光柵 11 款、光追 8 款遊戲取幾何平均。各解析度及模式以 RTX 5090 為 100%。"}
+      </details>
     </small>
   );
 }
 export function GameLine({ p, order }: { p: Part; order: string }) {
   if (!p.bench) return null;
+  if (p.cat === "cpu" && Object.hasOwn(cpuModes, order)) {
+    const key = order as keyof typeof cpuModes;
+    const score = p.cpuScores?.[key];
+    return (
+      <small className="chipline">
+        {cpuModes[key]} {score ? score + "%" : "未收錄"}
+      </small>
+    );
+  }
   const mode = modes[order as keyof typeof modes];
   return (
     <small className="chipline">
@@ -46,13 +61,29 @@ export function GameLine({ p, order }: { p: Part; order: string }) {
 export function GameResults({ p }: { p: Part }) {
   if (!p.bench) return null;
   const g = p.game;
+  if (p.cpuScores)
+    return (
+      <div className="gameResults">
+        <b>Tom’s Hardware · 各項相對效能</b>
+        <p>{g?.label ?? "1080p 遊戲未收錄"}</p>
+        {Object.entries(cpuModes).map(([k, label]) => {
+          const score = p.cpuScores?.[k as keyof typeof cpuModes];
+          return score ? (
+            <span key={k}>
+              {label} {score}%　
+            </span>
+          ) : null;
+        })}
+        <small>各項以該榜最快型號為 100%。</small>
+      </div>
+    );
   if (!g) return <p>此型號或版本尚無可核對的遊戲實測。</p>;
   return (
     <div className="gameResults">
       <b>Tom’s Hardware · 遊戲實測</b>
       {g.raster && g.rt ? (
         <table>
-          <caption>Ultra 畫質 · FPS</caption>
+          <caption>Ultra 畫質 · FPS／相對 RTX 5090</caption>
           <thead>
             <tr>
               <th>渲染</th>
@@ -66,7 +97,12 @@ export function GameResults({ p }: { p: Part }) {
               <tr key={i}>
                 <th>{i ? "光追" : "一般"}</th>
                 {r.map((v, j) => (
-                  <td key={j}>{v.toFixed(1)}</td>
+                  <td key={j}>
+                    {v.toFixed(1)}
+                    <small style={{ display: "block" }}>
+                      {(i ? g.rtPct : g.rasterPct)?.[j]}%
+                    </small>
+                  </td>
                 ))}
               </tr>
             ))}
