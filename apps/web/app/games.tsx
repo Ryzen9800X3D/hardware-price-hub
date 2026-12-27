@@ -1,5 +1,6 @@
 import type { Part } from "../lib/guide";
 import {
+  cpuReviews,
   reviewDates,
   cpuLeader,
   gameScore,
@@ -33,6 +34,12 @@ export function GameSource({
         ? `1080p 遊戲指數以 ${cpuLeader("gaming")} 為 100%`
         : "Ultra 畫質，預設顯示 1440p 一般渲染，可切換排序查看光追"}{" "}
       · {rows.filter((p) => p.game).length}/{rows.length} 筆有遊戲實測
+      {cpu && (
+        <span style={{ display: "block" }}>
+          另有 TechPowerUp 1080p 與 ComputerBase
+          720p，可切換排序。各榜測試平台不同，分開比較。
+        </span>
+      )}
       <details>
         <summary>測試平台與指數基準</summary>
         {cpu
@@ -50,6 +57,34 @@ export function GameSource({
 }
 export function GameLine({ p, order }: { p: Part; order: string }) {
   if (!p.bench) return null;
+  if (
+    p.reviews &&
+    (order === "cb" ||
+      order === "tpu" ||
+      (!p.game &&
+        order !== "game" &&
+        !Object.hasOwn(cpuModes, order) &&
+        (p.reviews.tpu || p.reviews.cb)))
+  ) {
+    const keys: ("tpu" | "cb")[] =
+      order === "cb" || order === "tpu" ? [order] : ["tpu", "cb"];
+    return (
+      <small className="chipline">
+        {keys.map((k) => {
+          const v = p.reviews?.[k];
+          if (!v && keys.length > 1) return null;
+          return (
+            <span key={k} style={{ display: "block" }}>
+              {cpuReviews[k].source} {k === "tpu" ? "1080p" : "720p"}{" "}
+              {v ? v + cpuReviews[k].unit : "未收錄"}
+            </span>
+          );
+        })}
+      </small>
+    );
+  }
+  if (p.cat === "cpu" && order === "game" && !p.game)
+    return <small className="chipline">Tom’s Hardware 未收錄</small>;
   if (p.cat === "cpu" && Object.hasOwn(cpuModes, order)) {
     const key = order as keyof typeof cpuModes;
     const score = p.cpuScores?.[key];
@@ -73,22 +108,58 @@ export function GameLine({ p, order }: { p: Part; order: string }) {
 export function GameResults({ p }: { p: Part }) {
   if (!p.bench) return null;
   const g = p.game;
-  if (p.cpuScores)
+  if (p.reviews) {
+    const { hub } = p.reviews;
     return (
-      <div className="gameResults">
-        <b>Tom’s Hardware · 各項相對效能</b>
-        <p>{g?.label ?? "1080p 遊戲未收錄"}</p>
-        {Object.entries(cpuModes).map(([k, label]) => {
-          const score = p.cpuScores?.[k as keyof typeof cpuModes];
+      <>
+        {(["tpu", "cb"] as const).map((k) => {
+          const r = cpuReviews[k],
+            score = p.reviews?.[k];
           return score ? (
-            <span key={k}>
-              {label} {score}%　
-            </span>
+            <div className="gameResults" key={k}>
+              <a href={r.url} target="_blank" rel="noreferrer">
+                {r.source} ↗
+              </a>{" "}
+              · {r.date}
+              <br />
+              <b>
+                {score}
+                {r.unit}
+              </b>{" "}
+              · {r.setup}
+            </div>
           ) : null;
         })}
-        <small>各項以該榜最快型號為 100%。</small>
-      </div>
+        {hub && (
+          <div className="gameResults">
+            <a href={hub.url} target="_blank" rel="noreferrer">
+              Hardware Unboxed／TechSpot ↗
+            </a>{" "}
+            · {hub.date}
+            <p>{hub.text}</p>
+          </div>
+        )}
+        {p.cpuScores && (
+          <div className="gameResults">
+            <b>Tom’s Hardware · 各項相對效能</b>
+            <p>{g?.label ?? "Tom’s Hardware 遊戲榜未收錄"}</p>
+            {Object.entries(cpuModes).map(([k, label]) => {
+              const score = p.cpuScores?.[k as keyof typeof cpuModes];
+              return score ? (
+                <span key={k}>
+                  {label} {score}%　
+                </span>
+              ) : null;
+            })}
+            <small>各項以該榜最快型號為 100%。</small>
+          </div>
+        )}
+        {!p.cpuScores && !p.reviews.cb && !p.reviews.tpu && !hub && (
+          <p>此型號尚無可核對的遊戲實測。</p>
+        )}
+      </>
     );
+  }
   if (!g) return <p>此型號或版本尚無可核對的遊戲實測。</p>;
   return (
     <div className="gameResults">

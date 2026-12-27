@@ -1,4 +1,4 @@
-import { gaming, cpuScores } from "./gaming";
+import { otherReviews, gaming, cpuScores } from "./gaming";
 import { powerInfo } from "./power";
 import { diskMark } from "./disk";
 import { memoryInfo } from "./memory";
@@ -222,6 +222,7 @@ export function describe(p: Raw) {
     image,
     bench,
     benchmark,
+    reviews: cat === "cpu" ? otherReviews(title) : null,
     cpuScores: cat === "cpu" ? cpuScores(title) : null,
     game: gaming(cat, title, amount),
     disk,

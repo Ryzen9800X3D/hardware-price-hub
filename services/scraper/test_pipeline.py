@@ -9,6 +9,7 @@ from unittest.mock import patch
 import psycopg
 
 from db import insert_price_snapshot, upsert_listing
+import cpu_reviews
 from tom_scores import PREFIX, SNAPSHOT, scores
 from pipeline import DATABASE_URL, initialize, publish
 
@@ -33,17 +34,22 @@ class PipelineTest(TestCase):
                 insert_price_snapshot(listing, 14950, "bundle")
             snapshot = json.loads(SNAPSHOT.read_text())
             count = sum(1 for cat in ("cpu","gpu") for row in snapshot[cat].values() for _ in scores(cat,row))
+            extras = json.loads(cpu_reviews.FILE.read_text())
+            count += sum(len(extras[k]["scores"]) for k in cpu_reviews.SUITES)
             target = Path(folder) / "products.json"
             with patch.dict(os.environ, EXPORT_OUT=str(target)):
                 for _ in range(2):
                     publish(conn)
                     self.assertEqual(conn.execute("SELECT count(*) FROM benchmark_scores").fetchone()[0], count)
-                    self.assertEqual(conn.execute("SELECT count(*) FROM rigscope.benchmark_suites").fetchone()[0], 11)
+                    self.assertEqual(conn.execute("SELECT count(*) FROM rigscope.benchmark_suites").fetchone()[0], 13)
                     for suite, expected in [("gaming", snapshot["cpu"]["Ryzen 7 9800X3D"]["gaming"]),
                                             ("raster_1440", snapshot["gpu"]["RTX 5070 12GB"]["raster"][1]),
                                             ("rt_1440", snapshot["gpu"]["RTX 5070 12GB"]["rt"][1])]:
                         values = conn.execute("SELECT DISTINCT raw_value FROM rigscope.benchmark_results WHERE suite_id=%s", (PREFIX+suite,)).fetchall()
                         self.assertEqual([float(r[0]) for r in values], [expected])
+                    self.assertEqual(conn.execute("""SELECT count(*) FROM benchmark_scores b
+                        JOIN canonical_products p ON p.id=b.canonical_product_id
+                        WHERE p.canonical_name='Ryzen 7 7700' AND b.metric_key LIKE '%20230109'""").fetchone()[0],2)
                     cpu, product = json.loads(target.read_text())["products"]
                     self.assertIn("9800X3D", cpu["name"])
                     self.assertEqual(cpu["bundle"], {"a": 14950, "b": 14950})

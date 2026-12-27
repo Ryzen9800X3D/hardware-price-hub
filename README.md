@@ -41,6 +41,6 @@ GitHub Actions 在 main 推送、手動觸發或每六小時執行。每次使�
 
 GitHub Actions 的 `reviews.yml` 每天台北時間 05:17 執行，也支援手動執行及更新抓取程式時自動測試。CPU 與 GPU 榜都通過檢查才會替換快照。日期倒退、欄位變更、原有型號或測試樣本減少超過 15%、FPS 和指數矛盾時，工作流程會報錯並保留上次成功的版本。
 
-有變更時先跑 PostgreSQL 匯入、前端測試和建置，再由 GitHub Actions 將快照推送到 main。排程需要儲存庫允許工作流程寫入內容。既有 Pages 排程每六小時重新建置，會在下一輪採用最新快照。這個排程只更新 Tom’s Hardware CPU 與 GPU 評測。
+有變更時先跑 PostgreSQL 匯入、前端測試和建置，再由 GitHub Actions 將快照推送到 main。排程需要儲存庫允許工作流程寫入內容。既有 Pages 排程每六小時重新建置，會在下一輪採用最新快照。另由 `cpu_reviews.py` 更新 ComputerBase 720p 數值表，並檢查 TechPowerUp 圖表及 Hardware Unboxed 團隊的 TechSpot 原文。後兩者如有異動或來源無法讀取會留下警告，保留已核對結果。各平台成績分榜顯示，文字比較不換算成跑分。
 
 本機可用 `python3 services/scraper/refresh_reviews.py --check` 檢查差異，移除 `--check` 可更新快照。評測日期來自來源頁面，與採集時間分開。

@@ -48,3 +48,12 @@ class ReviewsTest(unittest.TestCase):
         data = parse_cpu(source)
         self.assertEqual(data["Ryzen 9 7900X3D"], {"gaming": 77.1, "single": 83})
         self.assertEqual(data["Ryzen 7 9700X (105W)"]["single"], 90.5)
+
+    def test_computerbase(self):
+        from cpu_reviews import computerbase
+        html = """<div id="diagramm-performancerating-rasterizer-avg-fps"><div class="chart__row">
+        <span class="chart__item">AMD Ryzen 7 7700 <b>DDR5-5200</b></span>
+        <span class="chart__label">161,8</span></div></div>"""
+        self.assertEqual(computerbase(html, {"Ryzen 7 7700": 162}), {"Ryzen 7 7700": 161.8})
+        with self.assertRaises(ValueError):
+            computerbase(html, {"Ryzen 7 7700X": 162})

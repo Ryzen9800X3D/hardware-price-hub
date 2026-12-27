@@ -50,3 +50,15 @@ export function gameScore(game: Game | null, order: string) {
   if (order === "rt") return game.rt?.[1] || 0;
   return game.raster[modes[order as keyof typeof modes]?.index ?? 1];
 }
+
+import extra from "./cpu-reviews.json";
+export const cpuReviews = { tpu: extra.tpu, cb: extra.cb };
+export function otherReviews(title: string) {
+  const name = title.replace(/^(AMD|Intel) /, "");
+  const lookup = (table: Record<string, number>) => table[name];
+  return {
+    tpu: lookup(extra.tpu.scores),
+    cb: lookup(extra.cb.scores),
+    hub: extra.hub[name as keyof typeof extra.hub],
+  };
+}

@@ -171,20 +171,22 @@ export default function Home() {
       )
       .sort(
         (a, b) =>
-          (Object.hasOwn(cpuModes, order)
-            ? (b.cpuScores?.[order as keyof typeof cpuModes] || 0) -
-              (a.cpuScores?.[order as keyof typeof cpuModes] || 0)
-            : Object.hasOwn(modes, order)
-              ? gameScore(b.game, order) - gameScore(a.game, order)
-              : order === "tier"
-                ? a.power.order - b.power.order
-                : order === "rank"
-                  ? b.rank - a.rank
-                  : order === "diskValue"
-                    ? b.diskValue - a.diskValue
-                    : order === "metric"
-                      ? b.metric - a.metric
-                      : 0) || a.price - b.price,
+          (order === "tpu" || order === "cb"
+            ? (b.reviews?.[order] || 0) - (a.reviews?.[order] || 0)
+            : Object.hasOwn(cpuModes, order)
+              ? (b.cpuScores?.[order as keyof typeof cpuModes] || 0) -
+                (a.cpuScores?.[order as keyof typeof cpuModes] || 0)
+              : Object.hasOwn(modes, order)
+                ? gameScore(b.game, order) - gameScore(a.game, order)
+                : order === "tier"
+                  ? a.power.order - b.power.order
+                  : order === "rank"
+                    ? b.rank - a.rank
+                    : order === "diskValue"
+                      ? b.diskValue - a.diskValue
+                      : order === "metric"
+                        ? b.metric - a.metric
+                        : 0) || a.price - b.price,
       );
   }, [
     items,
@@ -702,7 +704,9 @@ export default function Home() {
                   )}
                   {cat === "cpu" && (
                     <>
-                      <option value="game">1080p 遊戲最高</option>
+                      <option value="game">Tom’s 1080p 遊戲</option>
+                      <option value="tpu">TechPowerUp 1080p</option>
+                      <option value="cb">ComputerBase 720p</option>
                       {Object.entries(cpuModes).map(([k, v]) => (
                         <option key={k} value={k}>
                           {v}最高

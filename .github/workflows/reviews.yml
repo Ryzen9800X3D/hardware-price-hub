@@ -1,9 +1,10 @@
-name: Refresh Tom's Hardware reviews
+name: Refresh CPU and GPU reviews
 
 on:
   push:
     branches: [main]
     paths:
+      - 'services/scraper/cpu_reviews.py'
       - '.github/workflows/reviews.yml'
       - 'services/scraper/refresh_reviews.py'
   schedule:
@@ -43,7 +44,8 @@ jobs:
         id: fetch
         run: |
           python services/scraper/refresh_reviews.py
-          if ! git diff --quiet -- apps/web/lib/gaming.json; then
+          python services/scraper/cpu_reviews.py
+          if ! git diff --quiet -- apps/web/lib/gaming.json apps/web/lib/cpu-reviews.json; then
             echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
       - name: Verify database import twice
@@ -67,8 +69,8 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -- apps/web/lib/gaming.json
-          git commit -m "自動更新 Tom's Hardware CPU 與 GPU 評測" -- apps/web/lib/gaming.json
+          git add -- apps/web/lib/gaming.json apps/web/lib/cpu-reviews.json
+          git commit -m "自動更新 CPU 與 GPU 評測" -- apps/web/lib/gaming.json apps/web/lib/cpu-reviews.json
           git fetch origin main
           git merge-base --is-ancestor origin/main HEAD
           git push origin HEAD:main

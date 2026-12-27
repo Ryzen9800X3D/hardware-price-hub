@@ -146,3 +146,9 @@ assert.equal(
   gaming("gpu", "RTX 5090", 32)?.raster?.[1],
   reviews.gpu["RTX 5090 32GB"].raster[1],
 );
+import { otherReviews } from "./lib/gaming";
+assert.equal(otherReviews("AMD Ryzen 7 7700").tpu, 100);
+assert.equal(otherReviews("AMD Ryzen 7 7700X").tpu, 100.9);
+assert.equal(otherReviews("AMD Ryzen 7 5800X3D").tpu, 97);
+assert.ok(otherReviews("AMD Ryzen 7 5800X3D").cb > 0);
+assert.equal(otherReviews("AMD Ryzen 7 5800X").hub, undefined);

@@ -6,6 +6,7 @@ from pathlib import Path
 
 from sqlalchemy import text
 
+import cpu_reviews
 from catalog import cpu_name, eligible
 
 SNAPSHOT = Path(__file__).resolve().parents[2] / "apps/web/lib/gaming.json"
@@ -18,6 +19,8 @@ RES = ["1080", "1440", "4k"]
 
 def model(cat, title):
     title = unicodedata.normalize("NFKC", cpu_name(title))
+    if cat == "cpu":
+        title = re.sub(r"^【任搭】|~任搭價~", "", title)
     if not eligible(cat, title):
         return None
     if cat == "cpu":
@@ -46,6 +49,7 @@ def scores(cat, entry):
 
 
 def clear_matches(conn):
+    cpu_reviews.clear(conn)
     for prefix in ("tom-2026-11-", PREFIX):
         conn.execute(text("""DELETE FROM rigscope.benchmark_results
             WHERE suite_id LIKE :pattern AND scope='chip_reference'"""), {"pattern": prefix+"%"})
@@ -54,7 +58,20 @@ def clear_matches(conn):
         AND NOT EXISTS (SELECT FROM rigscope.benchmark_results b WHERE b.suite_id=s.suite_id)"""))
 
 
+def canonical(conn, cat, name):
+    token = f"{cat}/{name}"
+    pid = conn.execute(text("SELECT id FROM canonical_products WHERE specs_json->>'tom_model'=:token"),
+                       {"token": token}).scalar_one_or_none()
+    if pid is None:
+        brand = "AMD" if name.startswith(("RX", "Ryzen")) else "NVIDIA" if name.startswith("RTX") else "Intel"
+        pid = conn.execute(text("""INSERT INTO canonical_products(category_id,brand,canonical_name,specs_json)
+            SELECT id,:brand,:name,jsonb_build_object('tom_model',CAST(:token AS text)) FROM categories
+            WHERE slug=:cat RETURNING id"""), dict(brand=brand, name=name, token=token, cat=cat)).scalar_one()
+    return pid
+
+
 def load(conn):
+    cpu_reviews.load(conn, model, canonical)
     data = json.loads(SNAPSHOT.read_text())
     dates = data.pop("dates")
     source = conn.execute(text("SELECT id FROM benchmark_sources WHERE name='TomsHardware'")).scalar_one()
@@ -65,14 +82,7 @@ def load(conn):
     for cat, entries in data.items():
         refs = {}
         for name, entry in entries.items():
-            token = f"{cat}/{name}"
-            pid = conn.execute(text("SELECT id FROM canonical_products WHERE specs_json->>'tom_model'=:token"),
-                               {"token": token}).scalar_one_or_none()
-            if pid is None:
-                brand = "AMD" if name.startswith(("RX", "Ryzen")) else "NVIDIA" if name.startswith("RTX") else "Intel"
-                pid = conn.execute(text("""INSERT INTO canonical_products(category_id,brand,canonical_name,specs_json)
-                    SELECT id,:brand,:name,jsonb_build_object('tom_model',CAST(:token AS text)) FROM categories
-                    WHERE slug=:cat RETURNING id"""), dict(brand=brand, name=name, token=token, cat=cat)).scalar_one()
+            pid = canonical(conn,cat,name)
             conn.execute(text("""DELETE FROM benchmark_scores WHERE source_id=:src AND canonical_product_id=:pid
                 AND measured_at=:date"""), dict(src=source, pid=pid, date=dates[cat]))
             for key, raw, pct in scores(cat, entry):
